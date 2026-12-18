@@ -33,3 +33,9 @@ were downloaded locally but are **not** in this repository yet: Android splash/
 launcher PNGs, `public/LaserSVGMaker.apk`, gallery PNGs and font files.
 Copy them from the original repo if you deploy this version (the web app works
 without the APK; gallery pictures and fonts should be added for full fidelity).
+
+## Push note (19 Dec 2026)
+Pushed to hercules84/laser-svg-maker-by-muse: 282 text files.
+Not pushed: 869 binary files (759 PNG, 108 TTF, 1 APK, 1 WASM) and
+`.github/workflows/android.yml` + `deploy.yml` (GitHub App lacks workflows
+permission) — copy those from the original repo if deploying this version.
