@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laser SVG Maker</title>
+<meta name="claude:search" content="A workshop tool that turns a picture, a typed name or a short idea into an SVG file ready for a laser cutter. You choose engrave, cut out, stencil, score line, layered or photo engrave, set the size in millimetres, and see a wood-coloured preview with red cut lines before downloading. Works with Syriac (Sureth), Arabic, Kurdish and English lettering and simple shapes like stars, crosses and hearts. Similar to an image tracer or vectorizer for laser engraving.">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1f2a44">
+<link rel="icon" href="/icons/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v8"/><path d="M12 12.6l.01 0"/><path d="M8.4 13.2l-2 .9M15.6 13.2l2 .9M9.6 9.9l-1.4-1.6M14.4 9.9l1.4-1.6"/><circle cx="12" cy="13.2" r="1.9" fill="currentColor" stroke="none"/><path d="M4.5 19.5h15"/><path d="M7 16.8h10" opacity=".55"/></svg></span>
+    <div class="brandtext">
+      <h1 translate="no">Laser SVG Maker</h1>
+      <p>Picture, idea or name → SVG ready to cut and engrave. Units mm · red 0.1 mm = cut · black = engrave</p>
+    </div>
+    <span class="spacer"></span>
+    <div class="langsw" role="group" aria-label="Language" translate="no">
+      <button type="button" data-lang="en" class="active">EN</button>
+      <button type="button" data-lang="ar" lang="ar">عربي</button>
+      <button type="button" data-lang="fr">FR</button>
+    </div>
+    <span class="copy">© 2026 Doctor Saleem Andraws</span>
+  </div>
+</header>
+
+<div class="msearch" role="search"><input type="search" id="mSearch" placeholder="Search all designs" aria-label="Search all designs" autocomplete="off"><button type="button" id="mSearchGo">Search</button></div>
+
+<nav class="quick" id="quick" aria-label="Ready designs by occasion">
+  <div class="qsearch" role="search">
+    <input type="search" id="qSearch" placeholder="Search all designs, e.g. cross, tissue, wedding" aria-label="Search all designs" autocomplete="off">
+    <button type="button" id="qSearchGo" class="qgo">Search</button>
+  </div>
+  <div class="qgroup" aria-label="Occasions">
+    <span class="qlabel">Occasions</span>
+    <button type="button" data-group="christmas">Christmas</button>
+    <button type="button" data-group="events">Events and occasions</button>
+    <button type="button" data-group="love">Love</button>
+    <button type="button" data-group="faith">Faith</button>
+  </div>
+  <div class="qgroup" aria-label="Things to make">
+    <span class="qlabel">Things to make</span>
+    <button type="button" data-group="boxes">Boxes</button>
+    <button type="button" data-group="tissue">Tissue boxes</button>
+    <button type="button" data-group="frames">Photo frames and lamps</button>
+    <button type="button" data-group="tags">Name tags and keychains</button>
+    <button type="button" data-group="logos">Logos</button>
+    <button type="button" data-group="maps">Maps</button>
+    <button type="button" data-group="signs">Star signs</button>
+  </div>
+  <div class="qgroup" aria-label="My designs and tools">
+    <span class="qlabel">Mine and tools</span>
+    <button type="button" data-mine="fav" class="fav">My favourites</button>
+    <button type="button" data-mine="recent" class="recent">Recently opened</button>
+    <button type="button" data-copy class="copyt" title="Make the same design from any picture or link">Copy a design</button>
+    <button type="button" data-free class="free" title="Free SVG files inside the app, and links to free sites">Free designs</button>
+    <button type="button" data-fonts class="fontsq" title="See every font with your own words">Fonts</button>
+    <button type="button" data-group="all" class="all">All designs</button>
+  </div>
+</nav>
+
+<button type="button" id="jumpBtn" class="jumpbtn" hidden aria-live="polite"><span data-j="pv">👁 See the design</span><span data-j="set" hidden>⚙ Back to settings</span></button>
+<main class="layout">
+  <aside class="panel" id="panel">
+    <!-- 1. Source -->
+    <section class="card">
+      <h2><span class="num">1</span> Start from</h2>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-src="image" role="tab">Picture</button>
+        <button class="tab" data-src="text" role="tab">Name &amp; shapes</button>
+        <button class="tab" data-src="idea" role="tab">Idea (AI)</button>
+        <button class="tab" data-src="project" role="tab">Projects</button>
+      </div>
+
+      <div class="src-pane" data-pane="image">
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept="image/*,.svg,.dxf,.pdf,.studio,.studio3" hidden>
+          <span id="dropText">Drop a picture here, paste it, or <u>choose a file</u></span>
+          <img id="thumb" alt="" hidden>
+        </label>
+        <p class="hint">Logos, drawings and silhouettes trace best. Use <b>Photo engrave</b> for real photos.</p>
+        <details class="pin copyd" id="copyBox" open>
+          <summary>Copy a design from a picture or a link</summary>
+          <p class="sub">Paste a screenshot, or paste the link of any public web page or picture. Pick the picture you want, and the app turns it into a cut and engrave file for your laser.</p>
+          <div class="ai-row">
+            <input type="url" id="pinUrl" placeholder="Paste a page or picture link (https://…)">
+            <button class="small" id="pinGo">Find pictures</button>
+          </div>
+          <div class="row"><button class="small" id="pasteGo">Paste screenshot</button> <button class="small ghost" id="copyFile">Choose a picture</button></div>
+          <div class="linkpics" id="linkPics" hidden></div>
+          <p class="hint" id="pinNote">Some sites, like Pinterest or Instagram, hide their pictures from other apps. Then take a screenshot and press Paste screenshot.</p>
+          <div class="copysteps" id="copySteps" hidden>
+            <p class="sub">Now make it the way you want:</p>
+            <div class="chips">
+              <button type="button" class="chip" data-copylook="0">Clean engraving</button>
+              <button type="button" class="chip" data-copylook="1">Silhouette cut-out</button>
+              <button type="button" class="chip" data-copylook="2">Line drawing</button>
+              <button type="button" class="chip" data-copylook="3">Outline (score)</button>
+              <button type="button" class="chip" data-copylook="6">Dotted photo</button>
+              <button type="button" class="chip" data-copyredraw>Redraw clean with AI</button>
+            </div>
+          </div>
+          <p class="hint">Designs made by other people may be protected. Use them for your own pieces, and check the licence or ask the maker before you sell copies.</p>
+        </details>
+        <div class="row ai-row">
+          <select id="redrawStyle" aria-label="Redraw style">
+            <option value="silhouette">as a bold silhouette</option>
+            <option value="lineart">as line art</option>
+            <option value="stencil">as a stencil</option>
+          </select>
+          <button class="small" id="redrawGo" disabled>Redraw with AI</button>
+        </div>
+        <p class="hint" id="redrawNote">AI looks at your picture and redraws it in clean black and white, which cuts much better than a busy photo.</p>
+      </div>
+
+      <div class="src-pane" data-pane="text" hidden>
+        <label>Language <select id="lang" class="lang-list"></select></label>
+        <div id="lines"></div>
+        <div class="row">
+          <button class="small" id="addLine">+ Add line</button>
+          <button class="small ghost" id="exAlqosh">Example: Alqosh</button>
+          <button class="small ghost" id="exMar">Example: Mar Eth Alaha</button>
+        </div>
+        <div class="grid2">
+          <label>Line gap <span class="val" data-for="lineGap"></span><input type="range" id="lineGap" min="0" max="40" step="1" value="6"></label>
+          <label>Letter spacing <span class="val" data-for="tracking"></span><input type="range" id="tracking" min="-30" max="40" step="1" value="0"></label>
+        </div>
+        <div class="grid2">
+          <label>Shape
+            <select id="motif"><option value="">None</option></select>
+          </label>
+          <label>Shape position
+            <select id="motifPos">
+              <option value="left">Left of text</option><option value="right">Right of text</option>
+              <option value="above">Above text</option><option value="below">Below text</option>
+            </select>
+          </label>
+        </div>
+        <label>Shape size <span class="val" data-for="motifSize"></span><input type="range" id="motifSize" min="20" max="250" step="5" value="100"></label>
+        <div class="row">
+          <button type="button" class="small" data-lib="faith">Faith shapes</button>
+          <button type="button" class="small" data-lib="places">Places and landmarks</button>
+          <button type="button" class="small" data-lib="mine">My SVG files</button>
+        </div>
+        <p class="hint">Crosses of the Church of the East and other faiths, Rabban Hormizd, Alqosh, Lalish and more. Add your own SVG files to use them the same way.</p>
+      </div>
+
+      <div class="src-pane" data-pane="idea" hidden>
+        <label>Describe the design
+          <textarea id="prompt" rows="3" placeholder="e.g. a dove with an olive branch, or a church with a cross, or a tooth with a smile" maxlength="300"></textarea>
+        </label>
+        <div class="grid2">
+          <label>Style
+            <select id="ideaStyle">
+              <option value="silhouette">Bold silhouette</option>
+              <option value="lineart">Line art</option>
+              <option value="ornament">Ornament / mandala</option>
+              <option value="stencil">Stencil</option>
+            </select>
+          </label>
+          <button class="primary" id="ideaGo">Create picture</button>
+        </div>
+        <p class="hint" id="ideaNote">The AI picture is then traced like any other picture.</p>
+        <img id="ideaImg" class="ideaimg" alt="" hidden>
+        <div class="vecbox">
+          <p class="sub"><b>Or draw it as clean shapes (AI)</b>: the AI draws the vector lines itself, so nothing is traced. It uses the words above.</p>
+          <div class="grid2">
+            <label>Kind
+              <select id="vecStyle">
+                <option value="silhouette">Silhouette (one solid shape)</option>
+                <option value="mark">Logo mark</option>
+                <option value="badge">Seal or badge</option>
+                <option value="scene">Small scene, paper-cut look</option>
+                <option value="pattern">Repeating pattern tile</option>
+                <option value="lineart">Bold line art</option>
+              </select>
+            </label>
+            <button class="primary" id="vecGo">Draw as shapes</button>
+          </div>
+          <div id="vecMore" hidden>
+            <div class="row"><input type="text" id="vecChange" maxlength="300" placeholder="Change it, e.g. make the sun bigger, add a border"><button id="vecChangeGo">Change</button></div>
+            <div class="row"><button id="vecEdit">Move or remove shapes</button><button class="ghost" id="vecBack">Go back one change</button></div>
+          </div>
+          <p class="hint" id="vecNote"></p>
+        </div>
+      </div>
+
+      <div class="src-pane" data-pane="project" hidden>
+        <p class="sub">Open the ready designs, pick an occasion, or choose a project below.</p>
+        <button type="button" class="primary" id="openGallery">Ready designs</button>
+        <details class="evwrap">
+          <summary>Jump to a section of ready designs</summary>
+          <div class="chips" id="events"></div>
+        </details>
+        <div class="row ai-row">
+          <input type="text" id="aiEvent" placeholder="Other occasion, e.g. graduation, clinic opening" maxlength="120">
+          <button class="small" id="aiIdeasGo" disabled>Ask AI for ideas</button>
+        </div>
+        <div class="chips" id="aiIdeas"></div>
+        <p class="hint" id="aiIdeasNote"></p>
+
+        <label>Project
+          <select id="project">
+            <optgroup label="Christmas">
+              <option value="ornament">Christmas ornament / hanging piece</option>
+              <option value="tree">3D Christmas tree (two pieces slide together)</option>
+              <option value="xorn">Christmas ornament designer (names, scenes, family photo)</option>
+              <option value="tree2">Standing Christmas tree (words, swirls, nativity)</option>
+              <option value="figure">Angel and Santa figures</option>
+              <option value="xmas3d">Christmas 3D builds (cabin, lantern, tree stand, heart box, snowflakes)</option>
+              <option value="xmas3">Christmas lights, advent calendars and 3D builds</option>
+              <option value="xmas4">Lantern with a door and gingerbread houses (3D, slot-together)</option>
+              <option value="xmas5">3D ball ornaments and a sleigh with reindeer (slot-together)</option>
+              <option value="xflat">Christmas ornaments, door signs and gift cards</option>
+            </optgroup>
+            <optgroup label="Faith">
+              <option value="cross">Crosses (faith)</option>
+              <option value="crossverse">Cross with a verse (wall sign, one piece)</option>
+              <option value="wordcross">"I am ..." word cross (tall, words down the stem)</option>
+              <option value="textcross">Prayer and text crosses (words fill the shape)</option>
+              <option value="decor">Stands, lanterns and plaques (chalice, vase, Ramadan lantern, Islamic plaques, ornate boxes)</option>
+            </optgroup>
+            <optgroup label="Love, weddings and family">
+              <option value="love">Love and weddings (Valentine, couples, necklaces)</option>
+              <option value="wedding">Weddings, roses and Ramadan</option>
+              <option value="wordframe">Word photo frames (FAMILY, LOVE, hearts and couples)</option>
+              <option value="famtree">Family tree: panel with names, or wall art in one piece</option>
+              <option value="treestand">Standing family tree (name plates, base with the family name)</option>
+              <option value="hearttree">Swirl heart tree stand (names on hearts, a message, a base)</option>
+              <option value="keepsake">Heart keepsakes (family heart, tree of life, couple stands)</option>
+              <option value="stand">Napkin holder or table topper (weddings, Christmas)</option>
+            </optgroup>
+            <optgroup label="Parties, birthdays and calendars">
+              <option value="events2">Party toppers and occasion signs</option>
+              <option value="birth">Name and date of birth (with the star sign)</option>
+              <option value="gift">Gift boxes, bags and calendars</option>
+              <option value="cal2">Calendars: year plates, perpetual and desk calendars</option>
+            </optgroup>
+            <optgroup label="Boxes and home">
+              <option value="makers">Gifts to make and sell (earrings, table numbers, menu board, pet memorial, tiered tray, night light)</option>
+              <option value="stack">Layered stack: a shape in glued layers (dome, bowl, vase, thick letters)</option>
+              <option value="waffle">Slot-together grid: a 3D form from crossing slotted pieces (dome, ball, tooth, wave)</option>
+              <option value="office">Office stands (phone, tablet, laptop, name plate, cards, pens, headphones, bookends)</option>
+              <option value="box">Box maker (slide lid, hinge, drawer, hexagon and more)</option>
+              <option value="jewelry">Jewelry box with lid</option>
+              <option value="tissue">Tissue box cover</option>
+              <option value="flexbox">Bendy box in a shape or a letter (living hinge)</option>
+              <option value="tray">Serving tray (lace walls, handles, engraved base)</option>
+              <option value="lamp">3D illusion lamp (acrylic on an LED base)</option>
+              <option value="wallart">Line-art wall panels (one piece)</option>
+              <option value="mandala">Mandala / round coaster (a shape repeated in a ring)</option>
+            </optgroup>
+            <optgroup label="Photos and frames">
+              <option value="frame">Photo frame (front, spacer, back and stand)</option>
+              <option value="photo2">Photo puzzle in a frame, or photo standee (uses your photo)</option>
+            </optgroup>
+            <optgroup label="Names, tags and signs">
+              <option value="tags">Name tags (many at once)</option>
+              <option value="keychain">Keychains with names</option>
+              <option value="tags2">Place cards, tags and bookmarks</option>
+              <option value="qr">QR code (link, WhatsApp, Wi-Fi) on a tag, sign, card or coaster</option>
+              <option value="ruler">Kids' name ruler (mm and cm, shaped end)</option>
+              <option value="logos">Logos and monograms</option>
+              <option value="starsign">Star sign drawn as its stars</option>
+            </optgroup>
+            <optgroup label="Maps and moving parts">
+              <option value="maps">Maps: Kurdistan, Iraq and nearby countries</option>
+              <option value="mech">Gears and bendy panels (living hinge, gear clock)</option>
+            </optgroup>
+          </select>
+        </label>
+
+        <div data-proj="ornament">
+          <div class="grid2">
+            <label>Shape <select id="ornShape"></select></label>
+            <label>Width (mm) <input type="number" id="ornW" min="30" max="250" value="80"></label>
+          </div>
+          <div class="grid2">
+            <label>Picture on it <select id="ornMotif" class="motif-list"></select></label>
+            <label>Picture is
+              <select id="ornMotifHow"><option value="engrave">Engraved</option><option value="cut">Cut through</option></select>
+            </label>
+          </div>
+          <label>How many copies <input type="number" id="ornCount" min="1" max="40" value="1"></label>
+          <label class="check"><input type="checkbox" id="ornHole" checked> Hanging loop with a hole</label>
+        </div>
+
+        <div data-proj="mandala">
+          <div class="grid2">
+            <label>Diameter (mm) <input type="number" id="manD" min="40" max="290" value="120"></label>
+            <label>How many in the ring <input type="number" id="manCount" min="3" max="24" value="8"></label>
+          </div>
+          <div class="grid2">
+            <label>Shape in the ring <select id="manMotif" class="motif-list"></select></label>
+            <label>Shape in the middle <select id="manCentre" class="motif-list"></select></label>
+          </div>
+          <div class="grid2">
+            <label>Shapes are
+              <select id="manHow"><option value="engrave">Engraved</option><option value="cut">Cut through</option></select>
+            </label>
+            <label>Outer ring
+              <select id="manRing2"><option value="dots">Dots</option><option value="small">Same shape, small</option><option value="band">Plain band</option><option value="none">Nothing</option></select>
+            </label>
+          </div>
+          <label class="check"><input type="checkbox" id="manHole"> Hanging loop with a hole</label>
+        </div>
+
+        <div data-proj="tree">
+          <div class="grid2">
+            <label>Height (mm) <input type="number" id="treeH" min="80" max="600" value="200"></label>
+            <label>Width (mm) <input type="number" id="treeW" min="50" max="600" value="140"></label>
+          </div>
+          <div class="grid2">
+            <label>Tiers <input type="number" id="treeTiers" min="2" max="7" value="4"></label>
+            <label>Trunk width (mm) <input type="number" id="treeTrunk" min="12" max="80" value="24"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="treeHoles" checked> Small holes to hang mini ornaments</label>
+          <label class="check"><input type="checkbox" id="treeStar"> Star on the top</label>
+          <label class="check"><input type="checkbox" id="treeBoth"> Words on both pieces (so they show from every side)</label>
+        </div>
+
+        <div data-proj="tissue">
+          <div class="grid2">
+            <label>Style <select id="tisStyle"></select></label>
+            <label data-tis="pattern napkin hextower oval openbottom">Cut-out pattern <select id="tisPattern"></select></label>
+            <label data-tis="theme">Picture cut through the sides <select id="tisTheme"></select></label>
+            <label data-tis="animal">Animal <select id="tisAnimal"></select></label>
+          </div>
+          <p class="sub">Inside size of the box it covers</p>
+          <div class="grid3">
+            <label>Length <input type="number" id="tisL" min="80" max="400" value="245"></label>
+            <label>Width <input type="number" id="tisW" min="60" max="300" value="125"></label>
+            <label>Height <input type="number" id="tisH" min="40" max="300" value="95"></label>
+          </div>
+          <div class="grid2">
+            <label>Opening <select id="tisOpen"><option value="oval">Oval</option><option value="slot">Long slot</option></select></label>
+            <label>Picture on the front <select id="tisMotif" class="motif-list"></select></label>
+          </div>
+          <div class="grid2" data-tis="classic">
+            <label>Back and sides
+              <select id="tisSides"><option value="none">Plain</option><option value="engrave">Engraved pattern</option><option value="cut">Cut-out pattern</option></select>
+            </label>
+            <label>Pattern shape <select id="tisSideMotif" class="motif-list"></select></label>
+          </div>
+        </div>
+
+        <div data-proj="jewelry">
+          <p class="sub">Inside size of the tray</p>
+          <div class="grid3">
+            <label>Length <input type="number" id="jewL" min="40" max="280" value="140"></label>
+            <label>Width <input type="number" id="jewW" min="40" max="280" value="90"></label>
+            <label>Height <input type="number" id="jewH" min="20" max="200" value="50"></label>
+          </div>
+          <div class="grid2">
+            <label>Dividers <input type="number" id="jewDiv" min="0" max="4" value="1"></label>
+            <label>Picture on the lid <select id="jewMotif" class="motif-list"></select></label>
+          </div>
+          <div class="grid2">
+            <label>Walls
+              <select id="jewSides"><option value="none">Plain</option><option value="engrave">Engraved pattern</option></select>
+            </label>
+            <label>Pattern shape <select id="jewSideMotif" class="motif-list"></select></label>
+          </div>
+          <label class="check"><input type="checkbox" id="jewBorder"> Engraved border around the lid</label>
+        </div>
+
+        <div data-proj="birth">
+          <div class="grid2">
+            <label>Name <input type="text" id="birthName" dir="auto" value="Saleem"></label>
+            <label>Date of birth <input type="date" id="birthDate" value="2015-04-12"></label>
+          </div>
+          <div class="grid2">
+            <label>Date written as
+              <select id="birthDateStyle"><option value="dots">12.04.2015</option><option value="long">12 April 2015</option><option value="slash">12/04/2015</option><option value="none">No date</option></select>
+            </label>
+            <label>Star sign <select id="birthSign"></select></label>
+          </div>
+          <div class="grid2">
+            <label>Name font <select id="birthFont" class="font-list"></select></label>
+            <label>Extra line <input type="text" id="birthLine" dir="auto" placeholder="e.g. Happy birthday"></label>
+          </div>
+          <div class="grid2">
+            <label>Shape <select id="birthShape"></select></label>
+            <label>Width (mm) <input type="number" id="birthW" min="40" max="280" value="110"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="birthShowSign" checked> Write the star sign's name too</label>
+          <label class="check"><input type="checkbox" id="birthStars" checked> Draw the star sign as its stars (like Leo in the sky)</label>
+          <label class="check"><input type="checkbox" id="birthHole" checked> Hanging loop with a hole</label>
+        </div>
+
+        <div data-proj="frame">
+          <div class="grid2">
+            <label>Frame shape <select id="frameShape"></select></label>
+            <label>Photo size (cm) <select id="framePhoto"></select></label>
+          </div>
+          <div class="grid2">
+            <label>Photo is
+              <select id="frameOrient"><option value="portrait">Upright</option><option value="landscape">Wide</option></select>
+            </label>
+            <label>Border width (mm) <input type="number" id="frameBorder" min="12" max="60" value="25"></label>
+          </div>
+          <div class="grid2">
+            <label>Pictures on the border <select id="frameMotif" class="motif-list"></select></label>
+            <label>Where
+              <select id="framePlace"><option value="top">At the top</option><option value="corners">In the corners</option><option value="around">All around</option></select>
+            </label>
+          </div>
+          <div class="grid2">
+            <label>Pictures are
+              <select id="frameHow"><option value="engrave">Engraved</option><option value="cut">Cut through</option></select>
+            </label>
+            <label>Stands or hangs
+              <select id="frameStand"><option value="fin">Stands on a table</option><option value="hang">Hangs on a wall</option><option value="both">Both</option></select>
+            </label>
+          </div>
+        </div>
+
+        <div data-proj="photo2">
+          <p class="hint">Uses the photo on the Picture tab. Without a photo you see a sample drawing.</p>
+          <div class="grid2">
+            <label>Make <select id="ph2Kind"></select></label>
+            <label>Photo engraved as <select id="ph2Style"></select></label>
+          </div>
+          <div data-ph2="puzzle">
+            <div class="grid2">
+              <label>Puzzle width (mm) <input type="number" id="ph2W" min="60" max="360" value="200"></label>
+              <label>Rows × columns <span class="row"><input type="number" id="ph2Rows" min="2" max="20" value="4"> × <input type="number" id="ph2Cols" min="2" max="20" value="5"></span></label>
+            </div>
+            <div class="grid2">
+              <label>Names at the top <input type="text" id="ph2Names" dir="auto" value="Saleem Andraws"></label>
+              <label>Border <select id="ph2Border"></select></label>
+            </div>
+            <div class="grid2">
+              <label>Words at the bottom <input type="text" id="ph2Words" dir="auto" value="Our family"></label>
+              <label>Date <input type="text" id="ph2Date" dir="auto" value="14.12.2026"></label>
+            </div>
+            <label class="check"><input type="checkbox" id="ph2Easel" checked> Add a small easel stand</label>
+          </div>
+          <div data-ph2="standee">
+            <div class="grid2">
+              <label>Height (mm) <input type="number" id="ph2H" min="50" max="300" value="150"></label>
+              <label>Name on the base <input type="text" id="ph2Name" dir="auto" value="Saleem"></label>
+            </div>
+            <div class="grid2">
+              <label>Backdrop <select id="ph2Scene"></select></label>
+              <label>Background tolerance <input type="number" id="ph2Tol" min="10" max="120" value="40"></label>
+            </div>
+            <p class="hint">The person or pet is found by the colour of the photo's edges. A photo on a plain background works best, or tick "Remove the background" on the Picture tab.</p>
+          </div>
+          <div class="grid2">
+            <label>Names font <select id="ph2Font" class="font-list"></select></label>
+            <label>Words and date font <select id="ph2Font2" class="font-list"></select></label>
+          </div>
+        </div>
+
+        <div data-proj="maps">
+          <div class="grid2">
+            <label>Map of <select id="mapRegion"></select></label>
+            <label>Style <select id="mapStyle"></select></label>
+          </div>
+          <div class="grid2">
+            <label>Size (mm, longest side) <input type="number" id="mapSize" min="30" max="390" value="200"></label>
+            <label>Font <select id="mapFont" class="font-list"></select></label>
+          </div>
+          <div class="grid2">
+            <label><span data-map="name">Name to fill the map</span><span data-map="cut pins highlight pattern plaque layered ornament">Words (optional)</span>
+              <input type="text" id="mapTitle" dir="auto" value="Kurdistan"></label>
+            <label data-map="cut pins highlight plaque layered ornament">Second line (optional) <input type="text" id="mapSub" dir="auto" placeholder="a year or a name"></label>
+          </div>
+          <div class="grid2" data-map="plaque layered">
+            <label>Plaque <select id="mapPlaque"></select></label>
+            <label data-map="plaque">Map is
+              <select id="mapFill"><option value="solid">Filled (engraved dark)</option><option value="outline">Outline (lines and pins show)</option></select>
+            </label>
+          </div>
+          <div class="grid2" data-map="pattern">
+            <label>Pattern <select id="mapPattern"></select></label>
+            <label>Pattern is
+              <select id="mapPatternHow"><option value="engrave">Engraved</option><option value="cut">Cut through</option></select>
+            </label>
+          </div>
+          <div class="grid2" data-map="highlight">
+            <label>Place to engrave dark <select id="mapHighlight"></select></label>
+          </div>
+          <div class="grid2">
+            <label>Mark one place (heart) <select id="mapCity"></select></label>
+            <label class="check" data-map="plaque"><input type="checkbox" id="mapCities"> Pins for the main cities</label>
+          </div>
+          <label class="check"><input type="checkbox" id="mapLines" checked> Engrave the lines between governorates or countries</label>
+          <p class="hint">Map outlines come from open data (geoBoundaries and Natural Earth), simplified for laser cutting.</p>
+        </div>
+
+        <div data-proj="lamp">
+          <p class="hint">An acrylic plate with lines engraved on it. On an LED base the lines light up and look like a 3D shape. Buy the LED base first and measure the slot on its top.</p>
+          <div class="grid2">
+            <label>Picture <select id="lampMotif" class="motif-list"></select></label>
+            <label>Lines
+              <select id="lampStyle"><option value="rings">Lines that follow the edge</option><option value="glow">Lines closer towards the middle</option><option value="outline">Outline only</option></select>
+            </label>
+          </div>
+          <div class="grid2">
+            <label>How many lines <input type="number" id="lampLines" min="1" max="12" value="5"></label>
+            <label>Plate shape <select id="lampShape"><option value="rounded">Rounded rectangle</option><option value="arch">Arch</option><option value="circle">Circle</option><option value="oval">Oval</option><option value="heart">Heart</option><option value="cloud">Cloud</option></select></label>
+          </div>
+          <div class="grid2">
+            <label>Plate width (mm) <input type="number" id="lampW" min="80" max="280" value="160"></label>
+            <label>Plate height (mm) <input type="number" id="lampH" min="80" max="280" value="190"></label>
+          </div>
+          <div class="grid2">
+            <label>Slot length on the base (mm) <input type="number" id="lampBaseL" min="30" max="260" value="100"></label>
+            <label>Slot depth (mm) <input type="number" id="lampTabD" min="4" max="20" value="10"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="lampMirror" checked> Mirror the engraving (engrave the back, so it reads right from the front)</label>
+        </div>
+
+        <div data-proj="tray">
+          <p class="sub">Inside size of the tray (mm)</p>
+          <div class="grid3">
+            <label>Length <input type="number" id="trL" min="120" max="380" value="260"></label>
+            <label>Width <input type="number" id="trW" min="80" max="300" value="170"></label>
+            <label>Wall height <input type="number" id="trH" min="25" max="120" value="40"></label>
+          </div>
+          <div class="grid2">
+            <label>Handles <select id="trHandles"><option value="arch">Raised arch with a hand slot</option><option value="slot">Hand slot in the wall</option><option value="none">No handles</option></select></label>
+            <label>Arch height (mm) <input type="number" id="trRise" min="20" max="60" value="32"></label>
+          </div>
+          <div class="grid2">
+            <label>Lace on the walls <select id="trWall"><option value="leaves">Leaves on a stem</option><option value="vines">Braided vine</option><option value="lattice">Diamond lattice</option><option value="stars">Eight-point stars</option><option value="hearts">Hearts</option><option value="waves">Waves</option><option value="none">Plain walls</option></select></label>
+            <label>Picture on the base <select id="trBase"><option value="leaves">Leafy vine border</option><option value="floral">Flowers in the corners</option><option value="mandala">Mandala</option><option value="border">Simple double border</option><option value="plain">Plain (words only)</option></select></label>
+          </div>
+          <label>Words on the base <span class="muted">(optional, engraved)</span> <input type="text" id="trWords" dir="auto" placeholder="Welcome"></label>
+          <label>Small line under it <span class="muted">(optional)</span> <input type="text" id="trWords2" dir="auto" placeholder="The Andraws family"></label>
+          <div class="grid2">
+            <label>Font <select id="trFont" class="font-list"></select></label>
+            <label>Small line font <select id="trFont2" class="font-list"></select></label>
+          </div>
+          <p class="hint">Finger joints at every corner and into the base. Arabic, Kurdish or Sureth words work too; check them before cutting.</p>
+        </div>
+
+        <div data-proj="mech">
+          <label>What to make <select id="mcKind"><option value="gear">Gear (one or a meshing pair)</option><option value="decor">Gear wall decor or clock</option><option value="hinge">Bendy panel (living hinge)</option></select></label>
+          <div data-mech="gear decor">
+            <div class="grid3">
+              <label data-mech="gear">Teeth <input type="number" id="mcTeeth" min="8" max="200" value="24"></label>
+              <label data-mech="gear">Module (tooth size, mm) <input type="number" id="mcModule" min="1" max="10" step="0.25" value="3"></label>
+              <label>Axle hole (mm) <input type="number" id="mcBore" min="0" max="60" step="0.5" value="6"></label>
+            </div>
+            <div class="grid2" data-mech="gear">
+              <label>Hole shape <select id="mcBoreKind"><option value="round">Round hole</option><option value="d">D-shaft hole (flat side)</option><option value="none">No hole</option></select></label>
+              <label>Middle <select id="mcHub"><option value="spokes">Spokes</option><option value="holes">Round holes</option><option value="solid">Solid</option></select></label>
+            </div>
+            <div class="grid2" data-mech="gear">
+              <label class="check"><input type="checkbox" id="mcPair" checked> Add a second gear that turns with it, and a plate with both axle holes</label>
+              <label>Teeth on the second gear <input type="number" id="mcTeeth2" min="8" max="200" value="12"></label>
+            </div>
+            <div class="grid3" data-mech="decor">
+              <label>Style <select id="mcDecor"><option value="gears">Gears only</option><option value="clock">Clock (hour marks, 8 mm hole)</option></select></label>
+              <label>Gears <select id="mcCount"><option>3</option><option selected>4</option><option>5</option></select></label>
+              <label>Largest size (mm) <input type="number" id="mcSize" min="150" max="390" value="300"></label>
+            </div>
+            <label>Name engraved on the big gear <span class="muted">(optional)</span> <input type="text" id="mcName" dir="auto" placeholder="Saleem"></label>
+            <label>Font <select id="mcFont" class="font-list"></select></label>
+            <p class="hint">Real involute teeth with 0.1 mm play, so the gears turn smoothly. Two gears always sit at the right distance apart on the plate.</p>
+          </div>
+          <div data-mech="hinge">
+            <div class="grid2">
+              <label>Width (mm) <input type="number" id="mcW" min="40" max="390" value="200"></label>
+              <label>Height (mm) <input type="number" id="mcH" min="30" max="390" value="120"></label>
+            </div>
+            <div class="grid2">
+              <label>Pattern <select id="mcPattern"><option value="straight">Straight lines</option><option value="wavy">Wavy lines</option><option value="diamond">Diamonds</option><option value="hex">Honeycomb</option><option value="oval">Oval slots</option><option value="cross">Crosses</option></select></label>
+              <label>Bendy part <select id="mcZone"><option value="band">A band in the middle</option><option value="full">The whole panel</option></select></label>
+            </div>
+            <div class="grid3">
+              <label>Band width (mm) <input type="number" id="mcBand" min="10" max="380" value="60"></label>
+              <label>Cut length (mm) <input type="number" id="mcL" min="4" max="80" value="18"></label>
+              <label>Wood between cuts (mm) <input type="number" id="mcGap" min="2" max="20" step="0.5" value="3"></label>
+            </div>
+            <label>Row spacing (mm) <input type="number" id="mcPitch" min="2" max="12" step="0.1" value="2.5"></label>
+            <p class="hint">For book covers, curved boxes and lamp shades. Longer cuts and closer rows bend more. Cut a test strip first.</p>
+          </div>
+        </div>
+
+        <div data-proj="box">
+          <div class="grid2">
+            <label>Box style <select id="boxStyle"></select></label>
+            <label data-box="drawer">Front shape <select id="boxFront"></select></label>
+          </div>
+          <p class="sub" data-box="open slip slide hinge drawer duo book ring ringheart latch keepsake filigree money recipe baby grid chest tea wine cards crate watch wallorg mirror hishers bracelet organizer">Inside size (for the heart and bottle boxes: width and height)</p>
+          <div class="grid3" data-box="open slip slide hinge drawer duo book ring ringheart latch keepsake filigree money recipe baby grid chest tea wine cards crate watch wallorg mirror hishers bracelet organizer">
+            <label>Length <input type="number" id="boxL" min="30" max="280" value="120"></label>
+            <label>Width <input type="number" id="boxW" min="30" max="280" value="80"></label>
+            <label>Height <input type="number" id="boxH" min="15" max="360" value="60"></label>
+          </div>
+          <div class="grid2" data-box="tri penta hex oct">
+            <label>Width across the corners (mm) <input type="number" id="boxD" min="40" max="260" value="120"></label>
+            <label>Height (mm) <input type="number" id="boxH2" min="20" max="200" value="60"></label>
+          </div>
+          <div class="grid2">
+            <label data-box="keepsake">Lid pattern <select id="boxLid"></select></label>
+            <label data-box="ring">Ring slots <select id="boxRings"><option value="1">1 ring</option><option value="2">2 rings</option><option value="3">3 rings</option></select></label>
+          </div>
+          <div class="grid2">
+            <label data-box="grid">Compartments <select id="boxGrid"></select></label>
+            <label data-box="tea">Compartments <select id="boxCells"><option value="6">6</option><option value="9">9</option></select></label>
+            <label data-box="chest">Drawers <select id="boxDrawers"><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option></select></label>
+            <label data-box="chest">Pulls <select id="boxPull"><option value="knob">Round knobs</option><option value="finger">Finger holes</option></select></label>
+            <label data-box="cards">Decks <select id="boxDecks"><option value="1">One deck</option><option value="2">Two decks</option></select></label>
+            <label data-box="watch">Watch slots <select id="boxSlots"><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option></select></label>
+            <label data-box="wallorg">Pockets <select id="boxPockets"></select></label>
+            <label data-box="mirror">Mirror <select id="boxMirror"></select></label>
+            <label data-box="mirror">Mirror size <select id="boxMirrorSize"></select></label>
+          </div>
+          <label data-box="bracelet">Message under the lid <input type="text" id="boxMsg" value="Always in my heart"></label>
+          <p class="sub" data-box="chest">The length and width are the inside of each drawer; the height is the inside height of the whole chest.</p>
+          <p class="sub" data-box="cards">The size is for one deck. A standard deck needs about 66 × 92 × 20 mm.</p>
+          <p class="sub" data-box="wine">A wine bottle needs about 95 × 95 × 330 mm inside.</p>
+          <p class="sub" data-box="wallorg">The length is the inside width of a row, the width is the depth of a pocket and the height is the height of the pocket fronts.</p>
+          <p class="sub" data-box="bracelet">The length is the width across the round box. The width is not used.</p>
+          <p class="sub" data-box="organizer">Type one letter in the first Words line: it is engraved big on the lid inside a leafy ring.</p>
+          <p class="sub" data-box="ring ringheart latch keepsake filigree money recipe baby">Type the names, date, title or the baby's weight in the Words fields. They are engraved on the lid (the recipe box: on the front; the money box: also on the card).</p>
+          <label>Picture on the lid or front <select id="boxMotif" class="motif-list"></select></label>
+        </div>
+
+        <div data-proj="flexbox">
+          <p class="hint">The wall is one strip with many small cuts, so the wood bends around the shape. Cut a test strip first.</p>
+          <div class="grid2">
+            <label>Shape <select id="flexShape"></select></label>
+            <label data-flex="letter">Letter or number <input type="text" id="flexLetter" maxlength="3" value="S" dir="auto"></label>
+          </div>
+          <div class="grid2" data-flex="letter">
+            <label>Letter font <select id="flexFont" class="font-list"></select></label>
+            <label>Rounding (mm) <input type="number" id="flexRound" min="2" max="15" value="6"></label>
+          </div>
+          <div class="grid2">
+            <label>Width (mm) <input type="number" id="flexW" min="50" max="260" value="110"></label>
+            <label>Height of the wall (mm) <input type="number" id="flexH" min="20" max="150" value="50"></label>
+          </div>
+          <div class="grid2">
+            <label>Picture on the lid <select id="flexMotif" class="motif-list"></select></label>
+            <label class="check"><input type="checkbox" id="flexLid" checked> With a lid</label>
+          </div>
+        </div>
+
+        <div data-proj="keychain">
+          <label><span data-key="engrave cutname layered initial outline outline1">Names, one per line</span><span data-key="letter">Letter and name, one per line (like "S Saleem")</span><span data-key="photo">Words under the photo (optional)</span>
+            <textarea id="keyNames" rows="3" dir="auto">Mom
+Saleem</textarea>
+          </label>
+          <div class="grid2">
+            <label>Style
+              <select id="keyStyle"><option value="engrave">Name engraved on a tag</option><option value="cutname">Name cut out, joined letters</option><option value="layered">Two layers: tag and raised name</option><option value="initial">Big first letter with the name</option><option value="outline">Name on a raised outline, hole tab at the start (two layers)</option><option value="outline1">Name on an outline, hole tab at the start (one piece)</option><option value="letter">Big letter A to Z, name along the letter</option><option value="photo">Family photo keychain, cut to the people's outline</option></select>
+            </label>
+            <label>Font <select id="keyFont" class="font-list"></select></label>
+          </div>
+          <div class="grid2">
+            <label><span data-key="engrave cutname layered initial outline outline1">Length (mm)</span><span data-key="letter">Letter height (mm)</span><span data-key="photo">Width (mm)</span> <input type="number" id="keyW" min="30" max="150" value="60"></label>
+            <label data-key="engrave cutname layered initial">Small picture <select id="keyMotif" class="motif-list"></select></label>
+            <label data-key="outline outline1">Outline round the name (mm) <input type="number" id="keyOff" min="1.5" max="8" step="0.5" value="3"></label>
+            <label data-key="letter">Letter font <select id="keyLetterFont" class="font-list"></select></label>
+            <label data-key="photo">Photo look <select id="keyPhotoLook"><option value="lines">Engraving lines</option><option value="trace">Line drawing (dark parts traced)</option><option value="halftone">Dots</option><option value="stipple">Sprinkled dots</option><option value="hatch">Cross-hatch</option></select></label>
+          </div>
+          <p class="muted" data-key="photo">Uses the picture from the Picture tab (or the one in "Put my picture in it"). A photo with a plain, light background works best: turn on background removal on the Picture tab if needed.</p>
+          <p class="muted" data-key="letter">Type the letter, a space and the name. The name is engraved along the longest straight part of the letter, and the hole goes near the top.</p>
+        </div>
+
+        <div data-proj="tags2">
+          <label>Make <select id="tg2Kind"></select></label>
+          <label>Names, one per line <span class="muted">(one piece for each)</span>
+            <textarea id="tg2Names" rows="3" dir="auto">Saleem
+Mom</textarea>
+          </label>
+          <div class="grid2">
+            <label data-tg2="luggage badge sleeve plate staff door place bookmark"><span data-tg2="luggage">Date</span><span data-tg2="badge">Year or class</span><span data-tg2="sleeve">Message</span><span data-tg2="plate staff">Job or role</span><span data-tg2="door place bookmark">Second line (optional)</span>
+              <input type="text" id="tg2Line" dir="auto"></label>
+            <label><span id="tg2SizeLabel">Size (mm)</span> <input type="number" id="tg2Size" min="30" max="380" value="80"></label>
+          </div>
+          <div class="grid2" data-tg2="place">
+            <label>Shape <select id="tg2Frame"></select></label>
+            <label>How it stands <select id="tg2How"></select></label>
+          </div>
+          <div class="grid2" data-tg2="drink">
+            <label>Shape <select id="tg2Shape"></select></label>
+          </div>
+          <div class="grid2" data-tg2="bookmark">
+            <label>See-through pattern <select id="tg2Pattern"></select></label>
+          </div>
+          <div class="grid2" data-tg2="door">
+            <label>Animals <select id="tg2Animal"></select></label>
+          </div>
+          <div class="grid2">
+            <label>Font for names <select id="tg2Font" class="font-list"></select></label>
+            <label>Font for the second line <select id="tg2Font2" class="font-list"></select></label>
+          </div>
+        </div>
+
+        <div data-proj="logos">
+          <div class="grid2">
+            <label>Make <select id="lgKind"></select></label>
+            <label data-lg="logo split ornate heart">Style <select id="lgHow"></select></label>
+            <label data-lg="badge">Made as <select id="bdHow"></select></label>
+          </div>
+          <div class="grid2">
+            <label data-lg="split ornate heart">Letter <input type="text" id="lgLetter" maxlength="2" dir="auto" value="S"></label>
+            <label data-lg="logo split badge"><span data-lg="logo badge">Initials or name</span><span data-lg="split">Name on the banner</span>
+              <input type="text" id="lgText" dir="auto" value="SA"></label>
+          </div>
+          <div class="grid2">
+            <label data-lg="logo heart badge"><span data-lg="badge">Club name <span class="muted">(on the banner, or around a round badge)</span></span><span data-lg="logo">Tagline <span class="muted">(words around the top on a ring)</span></span><span data-lg="heart">Small line under the letter (optional)</span>
+              <input type="text" id="lgLine" dir="auto" value="DR. SALEEM ANDRAWS"></label>
+            <label data-lg="logo badge"><span data-lg="badge">Year the club started</span><span data-lg="logo">Second line <span class="muted">(around the bottom on a ring)</span></span>
+              <input type="text" id="lgLine2" dir="auto" value="DENTAL CLINIC"></label>
+          </div>
+          <div class="grid2" data-lg="badge">
+            <label>Badge shape <select id="bdShape"></select></label>
+            <label>Stripes <select id="bdStripes"></select></label>
+          </div>
+          <div class="grid2" data-lg="badge">
+            <label>Ball <select id="bdBall"></select></label>
+            <label>Stars on top <input type="number" id="bdStars" min="0" max="5" value="3"></label>
+          </div>
+          <label class="check" data-lg="badge"><input type="checkbox" id="bdStand" checked> Stand foot (the badge stands on a desk or shelf)</label>
+          <div class="grid2" data-lg="logo">
+            <label>Shape <select id="lgShape"></select></label>
+            <label>Symbol <select id="lgSymbol"></select></label>
+          </div>
+          <div class="grid2">
+            <label><span id="lgSizeLabel">Width (mm)</span> <input type="number" id="lgSize" min="40" max="380" value="100"></label>
+            <label class="check" data-lg="logo ornate heart badge"><input type="checkbox" id="lgHole"> Hanging hole or loop</label>
+          </div>
+          <div class="grid2">
+            <label>Font for the letter or name <select id="lgFont" class="font-list"></select></label>
+            <label>Font for the small words <select id="lgFont2" class="font-list"></select></label>
+          </div>
+          <p class="hint">Your own design only: make your initials, your clinic, shop or club name and a symbol. Don't copy another company's logo or a real club's crest.</p>
+        </div>
+
+        <div data-proj="xorn">
+          <div class="grid2">
+            <label>Style <select id="xornStyle"></select></label>
+            <label>Width (mm) <input type="number" id="xornW" min="40" max="300" value="80"></label>
+          </div>
+          <div class="grid2" data-xorn="scene layered">
+            <label>Scene <select id="xornScene"></select></label>
+          </div>
+          <label data-xorn="nameband script scene layered">Names, one per line <span class="muted">(one ornament for each)</span>
+            <textarea id="xornNames" rows="3" dir="auto">Saleem
+Mom</textarea>
+          </label>
+          <div class="grid2" data-xorn="family bauble">
+            <label>Top line <input type="text" id="xornLine1" dir="auto" placeholder="e.g. Our Family"></label>
+            <label>Bottom line or year <input type="text" id="xornLine2" dir="auto" placeholder="e.g. 2026"></label>
+          </div>
+          <div class="grid2">
+            <label>Language <select id="xornLang" class="lang-list"></select></label>
+            <label>Name font <select id="xornNameFont" class="font-list"></select></label>
+          </div>
+          <div class="grid2">
+            <label>Lines font <select id="xornLineFont" class="font-list"></select></label>
+            <label>On top <select id="xornTop"></select></label>
+          </div>
+          <div class="grid2">
+            <label>Made as
+              <select id="xornHow"><option value="cut">Cut through (lace look)</option><option value="engrave">Engraved on a plain disc</option></select>
+            </label>
+          </div>
+          <label class="check" data-xorn="family"><input type="checkbox" id="xornPhoto" checked> Engrave my picture in the oval (load it in the Picture tab)</label>
+        </div>
+
+        <div data-proj="tree2">
+          <div class="grid2">
+            <label>Tree <select id="tree2Style"></select></label>
+            <label>Height (mm) <input type="number" id="tree2H" min="80" max="380" value="220"></label>
+          </div>
+          <label>Words, one per line <span class="muted">(word trees)</span>
+            <textarea id="tree2Words" rows="4" dir="auto">Faith
+Peace
+Love
+Family
+Joy</textarea>
+          </label>
+          <div class="grid2">
+            <label>Year <input type="text" id="tree2Year" value="2027"></label>
+            <label>Stand <select id="tree2Stand"></select></label>
+          </div>
+          <div class="grid2">
+            <label>Language <select id="tree2Lang" class="lang-list"></select></label>
+            <label>Font <select id="tree2Font" class="font-list"></select></label>
+          </div>
+        </div>
+
+        <div data-proj="figure">
+          <div class="grid2">
+            <label>Figure <select id="figKind"></select></label>
+            <label>Height (mm) <input type="number" id="figH" min="90" max="370" value="180"></label>
+          </div>
+          <div class="grid2">
+            <label>Name on the base <span class="muted">(optional)</span> <input type="text" id="figName" dir="auto" placeholder="e.g. Saleem"></label>
+            <label>Font <select id="figFont" class="font-list"></select></label>
+          </div>
+        </div>
+
+        <div data-proj="stand">
+          <div class="grid2">
+            <label>Design <select id="standStyle"></select></label>
+            <label>Made as <select id="standUse"></select></label>
+          </div>
+          <div class="grid2">
+            <label>Width (mm) <input type="number" id="standW" min="80" max="380" value="180"></label>
+            <label>Height (mm) <input type="number" id="standH" min="60" max="380" value="120"></label>
+          </div>
+          <label>Words or names <span class="muted">(optional)</span>
+            <input type="text" id="standWords" dir="auto" placeholder="e.g. Saleem Andraws">
+          </label>
+          <div class="grid2">
+            <label>Font <select id="standFont" class="font-list"></select></label>
+            <label data-stand="napkin">Gap for napkins (mm) <input type="number" id="standGap" min="15" max="120" value="40"></label>
+          </div>
+        </div>
+
+        <div data-proj="crossverse">
+          <label>Verse <select id="cvPreset"></select></label>
+          <label>Verse lines <span class="muted">(one line per row; script and block fonts take turns)</span>
+            <textarea id="cvVerse" rows="6" dir="auto">As for me
+and my
+house,
+we will
+serve
+the Lord</textarea>
+          </label>
+          <div class="grid2">
+            <label>Reference <input type="text" id="cvRef" dir="auto" value="Joshua 24:15"></label>
+            <label>Reference on the plate <select id="cvRefHow"></select></label>
+          </div>
+          <div class="grid2">
+            <label>Cross <select id="cvStyle"></select></label>
+            <label>Height (mm) <input type="number" id="cvH" min="300" max="600" value="380"></label>
+          </div>
+          <label>Line fonts <select id="cvPattern"></select></label>
+          <div class="grid2">
+            <label>Script font <select id="cvFont" class="font-list"></select></label>
+            <label>Block font <select id="cvFont2" class="font-list"></select></label>
+          </div>
+          <div class="grid2">
+            <label>Cross side <select id="cvSide"></select></label>
+            <label>Hanging <select id="cvHoles"></select></label>
+          </div>
+          <p class="hint">Every line rests on a thin rail that runs into the cross, and the plate joins the cross foot, so the sign is one piece. Type Arabic, Kurdish or Sureth lines yourself and check the spelling before cutting. The X20 Pro bed is 400 mm: keep it 400 mm tall or less.</p>
+        </div>
+
+        <div data-proj="cross">
+          <div class="grid2">
+            <label>Cross <select id="crossStyle"></select></label>
+            <label>Made to <select id="crossHow"></select></label>
+          </div>
+          <div class="grid2">
+            <label>Height (mm) <input type="number" id="crossH" min="80" max="380" value="150"></label>
+            <label>Language <select id="crossLang" class="lang-list"></select></label>
+          </div>
+          <div class="grid2">
+            <label>Word across <span class="muted">(word cross, Jesus cross)</span> <input type="text" id="crossWord1" dir="auto" value="FAITH"></label>
+            <label>Word down <input type="text" id="crossWord2" dir="auto" value="HOPE"></label>
+          </div>
+          <label>Name and date <span class="muted">(optional, up to 2 lines: on the base or a ribbon)</span>
+            <textarea id="crossName" rows="2" dir="auto" placeholder="e.g. Saleem&#10;First Communion 2027"></textarea>
+          </label>
+          <div class="grid2">
+            <label>Font <select id="crossFont" class="font-list"></select></label>
+          </div>
+        </div>
+
+        <div data-proj="decor">
+          <div class="grid2">
+            <label>Make <select id="decKind"></select></label>
+            <label><span id="decSizeLabel">Height (mm)</span> <input type="number" id="decSize" min="120" max="380" value="220"></label>
+          </div>
+          <div class="grid2">
+            <label id="decText1Row"><span id="decText1Label">Letters on the round disc</span> <input type="text" id="decText1" dir="auto" value="IHS"></label>
+            <label id="decText2Row" hidden><span id="decText2Label">Words</span> <input type="text" id="decText2" dir="auto" value=""></label>
+          </div>
+          <label data-dec="trio">Main lines, one per line <span class="muted">(the first one big)</span>
+            <textarea id="decLines" rows="4" dir="auto"></textarea>
+          </label>
+          <label id="decText3Row" hidden><span id="decText3Label">Words</span> <input type="text" id="decText3" dir="auto" value=""></label>
+          <div class="grid2" data-dec="trio">
+            <label>Words <select id="decHow"></select></label>
+            <label>Made as <select id="decPieces"></select></label>
+          </div>
+          <label class="check" data-dec="trio"><input type="checkbox" id="decNums" checked> Verse numbers after the main lines</label>
+          <label data-dec="chalice vase lantern medallions cartouche tissue napkin">Name and date <span class="muted">(optional, engraved on the base, the box front or the lantern bottom)</span>
+            <textarea id="decName" rows="2" dir="auto" placeholder="e.g. Saleem&#10;First Communion 2027"></textarea>
+          </label>
+          <div class="grid2">
+            <label>Font <select id="decFont" class="font-list"></select></label>
+          </div>
+          <p class="hint" id="decHint">Arabic words are set from what you type, in the font you pick. Check the Arabic before cutting.</p>
+        </div>
+
+        <div data-proj="wedding">
+          <div class="grid2">
+            <label>Design <select id="wedStyle"></select></label>
+            <label>Made as <select id="wedUse"></select></label>
+          </div>
+          <div class="grid2">
+            <label>First name <input type="text" id="wedName1" dir="auto" value="Saleem"></label>
+            <label>Second name <input type="text" id="wedName2" dir="auto" value=""></label>
+          </div>
+          <div class="grid2">
+            <label>Date <input type="text" id="wedDate" dir="auto" value="14.12.2026"></label>
+            <label>Width (mm) <input type="number" id="wedW" min="70" max="380" value="200"></label>
+          </div>
+          <label>Extra line or greeting <span class="muted">(e.g. 10 years together, أهلاً رمضان)</span>
+            <input type="text" id="wedLine" dir="auto">
+          </label>
+          <div class="grid2">
+            <label>Names font <select id="wedFont" class="font-list"></select></label>
+            <label>Date and line font <select id="wedFont2" class="font-list"></select></label>
+          </div>
+        </div>
+
+        <div data-proj="events2">
+          <label>Make <select id="ev2Kind"></select></label>
+          <div class="grid2">
+            <label>Made as <select id="ev2Use"></select></label>
+            <label><span id="ev2WLabel">Width (mm)</span> <input type="number" id="ev2W" min="30" max="380" value="160"></label>
+          </div>
+          <label>Main words <input type="text" id="ev2Line1" dir="auto" value="Happy Birthday"></label>
+          <div class="grid2">
+            <label>Name <input type="text" id="ev2Name" dir="auto" value="Saleem"></label>
+            <label><span id="ev2NumberLabel">Number or year</span> <input type="text" id="ev2Number" dir="auto" value=""></label>
+          </div>
+          <label>Picture <select id="ev2Theme"></select></label>
+          <label>Names or initials, one per line <span class="muted">(one pick each, up to 24)</span>
+            <textarea id="ev2List" rows="3" dir="auto" placeholder="Saleem&#10;Mom&#10;Dad"></textarea>
+          </label>
+          <div class="grid2">
+            <label>Font <select id="ev2Font" class="font-list"></select></label>
+            <label>Number font <select id="ev2Font2" class="font-list"></select></label>
+          </div>
+        </div>
+
+        <div data-proj="love">
+          <label>Make <select id="loveKind"></select></label>
+          <div class="grid2">
+            <label>Made as <select id="loveUse"></select></label>
+            <label><span id="loveWLabel">Width (mm)</span> <input type="number" id="loveW" min="30" max="380" value="200"></label>
+          </div>
+          <div class="grid2">
+            <label><span id="loveName1Label">First name</span> <input type="text" id="loveName1" dir="auto" value="Saleem"></label>
+            <label>Second name <input type="text" id="loveName2" dir="auto" value="Family"></label>
+          </div>
+          <div class="grid2">
+            <label>Joining word <input type="text" id="loveJoiner" dir="auto" value="&amp;"></label>
+            <label>Date <input type="text" id="loveDate" value="2027-05-16" placeholder="16.05.2027"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="loveBig"> Add a big letter</label>
+          <div class="grid2">
+            <label>Big letter <span class="muted">(empty: first letter of the name)</span> <input type="text" id="loveInitial" dir="auto" value="" maxlength="3"></label>
+            <label>Clock time (HH:MM) <span class="muted">(empty: no clock)</span> <input type="text" id="loveTime" value="19:30" placeholder="19:30"></label>
+          </div>
+          <p class="muted small" id="loveEmptyNote">Empty fields are left out of the design.</p>
+          <label>Date in words <span class="muted">(optional, made from the date when empty)</span> <input type="text" id="loveDateText" dir="auto" placeholder="May 16 2027"></label>
+          <label>Words <input type="text" id="loveLine" dir="auto" value="Mr &amp; Mrs"></label>
+          <label>Picture by the name <select id="loveAccent"></select></label>
+          <div class="grid2">
+            <label>Calendar language <select id="loveLang"></select></label>
+            <label>Week starts on <select id="loveWeek"><option value="auto">Usual for the language</option><option value="0">Sunday</option><option value="1">Monday</option><option value="6">Saturday</option></select></label>
+          </div>
+          <label>Month title in your own words <span class="muted">(optional, for Kurdish or Sureth)</span> <input type="text" id="loveMonthTitle" dir="auto" placeholder="May 2027"></label>
+          <label>Your own weekday names <span class="muted">(optional: 7, with commas, Sunday first)</span> <input type="text" id="loveDays" dir="auto"></label>
+          <label>Words for the tags, one per line
+            <textarea id="loveList" rows="3" dir="auto"></textarea>
+          </label>
+          <div class="grid2">
+            <label>Font <select id="loveFont" class="font-list"></select></label>
+            <label>Second font <select id="loveFont2" class="font-list"></select></label>
+          </div>
+          <p class="hint">Typed Arabic, Kurdish or Sureth names work too. Check the words before cutting.</p>
+        </div>
+
+        <div data-proj="famtree">
+          <label>Kind <select id="ftKind"></select></label>
+          <div class="grid2">
+            <label>Shape <select id="ftShape"></select></label>
+            <label>Size (mm) <input type="number" id="ftSize" min="200" max="500" value="300"></label>
+          </div>
+          <label>Tree <select id="ftStyle"></select></label>
+          <div data-ft="wall">
+            <div class="grid2">
+              <label>Grown-ups <input type="number" id="ftParents" min="0" max="2" value="2"></label>
+              <label>Children <input type="number" id="ftKids" min="0" max="6" value="2"></label>
+            </div>
+            <div class="grid2">
+              <label>Pet <select id="ftPet"></select></label>
+              <label>Birds <input type="number" id="ftBirds" min="0" max="5" value="3"></label>
+            </div>
+            <label>Words in the branches, one per line <span class="muted">(1 to 6)</span>
+              <textarea id="ftWallWords" rows="4" dir="auto">Family
+Love
+Faith
+Together</textarea>
+            </label>
+            <label class="check"><input type="checkbox" id="ftHole" checked> Hanging hole at the top</label>
+          </div>
+          <div data-ft="panel">
+          <label>Names, one per line <span class="muted">(1 to 20)</span>
+            <textarea id="ftNames" rows="5" dir="auto">Saleem
+Mom
+Dad
+Sister
+Brother
+Grandma</textarea>
+          </label>
+          <div class="grid2">
+            <label>Names on <select id="ftNameHow"></select></label>
+            <label>Stand <select id="ftStand"></select></label>
+          </div>
+          </div>
+          <label data-ft="panel">Raised word <input type="text" id="ftWord" dir="auto" value="Family"></label>
+          <label>Small line on the ground <span class="muted">(optional, engraved)</span> <input type="text" id="ftLine" dir="auto" placeholder="Est. 2010"></label>
+          <div class="grid2">
+            <label>Word font <select id="ftFont" class="font-list"></select></label>
+            <label><span data-ft="panel">Names font</span><span data-ft="wall">Ground line font</span> <select id="ftFont2" class="font-list"></select></label>
+          </div>
+          <label>Other tree <span class="muted">(a new number grows the branches another way)</span> <input type="number" id="ftSeed" min="0" max="999" value="0"></label>
+          <p class="hint" data-ft="panel">Cut the front and back from the same wood. Typed Arabic, Kurdish or Sureth names and words work too. Check the spelling before cutting.</p>
+          <p class="hint" data-ft="wall">One piece: the family stands on the grass and the words sit on the branches. Typed Arabic, Kurdish or Sureth words work too. Check the spelling before cutting.</p>
+        </div>
+        <div data-proj="qr">
+          <label>What the code holds <select id="qrWhat"></select></label>
+          <label><span id="qrMainLabel">Link or text</span> <input type="text" id="qrText" dir="auto" maxlength="600" value="https://laser.doctorsaleem.com/"></label>
+          <label data-qr="whatsapp wifi email sms"><span id="qrExtraLabel">Message</span> <input type="text" id="qrExtra" dir="auto" maxlength="300" value=""></label>
+          <label data-qr="wifi">Wi-Fi security <select id="qrSec"><option value="WPA">WPA or WPA2 (most home Wi-Fi)</option><option value="WEP">WEP (old)</option></select></label>
+          <div class="grid2">
+            <label>Piece <select id="qrKind"></select></label>
+            <label>Size (mm) <span class="muted" id="qrSizeHint">(width)</span> <input type="number" id="qrSize" min="15" max="380" value="70"></label>
+          </div>
+          <div class="grid2">
+            <label>Words above <input type="text" id="qrTop" dir="auto" maxlength="60" value="Scan me"></label>
+            <label>Words below <input type="text" id="qrBottom" dir="auto" maxlength="80" value=""></label>
+          </div>
+          <div class="grid2">
+            <label>Strength <select id="qrLevel"></select></label>
+            <label>Look <select id="qrLook"></select></label>
+          </div>
+          <div class="grid2">
+            <label>Words font <select id="qrFont" class="font-list"></select></label>
+            <label>Border round the code (squares) <input type="number" id="qrQuiet" min="1" max="4" value="2"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="qrInvert"> Inverted, for dark acrylic, slate or painted wood that turns light when engraved</label>
+          <p class="hint">Keep each square of the code at least 1 mm: a short link and a bigger piece scan best. Scan it with your phone before you lift the piece off the bed.</p>
+        </div>
+        <div data-proj="treestand">
+          <label>Names, one per line <span class="muted">(1 to 12)</span>
+            <textarea id="tsNames" rows="5" dir="auto">Saleem
+Mom
+Dad
+Sister</textarea>
+          </label>
+          <label>Family name on the base <input type="text" id="tsFamily" dir="auto" value="The Andraws"></label>
+          <div class="grid2">
+            <label>Names on the plates <select id="tsNameHow"></select></label>
+            <label>Family name <select id="tsFamHow"></select></label>
+          </div>
+          <div class="grid2">
+            <label>Base <select id="tsBase"></select></label>
+            <label>Foot <select id="tsFoot"></select></label>
+          </div>
+          <div class="grid2">
+            <label>Leaves <select id="tsLeaves"></select></label>
+            <label>Height (mm) <input type="number" id="tsSize" min="200" max="380" value="300"></label>
+          </div>
+          <div class="grid2">
+            <label>Names font <select id="tsFont" class="font-list"></select></label>
+            <label>Family name font <select id="tsFont2" class="font-list"></select></label>
+          </div>
+          <label>Other tree <span class="muted">(a new number grows the branches another way)</span> <input type="number" id="tsSeed" min="0" max="999" value="0"></label>
+          <p class="hint">The tree stands in a slot in the base. Small plates get engraved names. Typed Arabic, Kurdish or Sureth names work too. Check the spelling before cutting.</p>
+        </div>
+
+        <div data-proj="wallart">
+          <div class="grid2">
+            <label>Picture <select id="waKind"></select></label>
+            <label>Size, longer side (mm) <input type="number" id="waSize" min="200" max="400" value="380"></label>
+          </div>
+          <div class="grid2">
+            <label>Hanging <select id="waHang"></select></label>
+            <label>Caption font <select id="waFont" class="font-list"></select></label>
+          </div>
+          <label>Caption on a plaque at the foot <span class="muted">(optional)</span> <input type="text" id="waCaption" dir="auto"></label>
+          <p class="hint">One piece of thick lines, every line joined to the rest. Typed Arabic, Kurdish or Sureth words work too: check the spelling before cutting.</p>
+        </div>
+
+        <div data-proj="wordframe">
+          <label>Design <select id="wfKind"></select></label>
+          <div class="grid2">
+            <label data-wf="collage tilted vertical heartsphoto">Word <input type="text" id="wfWord" dir="auto" value="FAMILY"></label>
+            <label data-wf="heartcouple">Words in the small heart <input type="text" id="wfSmall" dir="auto" value="I LOVE U"></label>
+            <label>Font <select id="wfFont" class="font-list"></select></label>
+          </div>
+          <div class="grid2" data-wf="heartcouple">
+            <label>Words <select id="wfTextHow"></select></label>
+          </div>
+          <div class="grid2">
+            <label><span data-wf="collage tilted heartcouple">Photos</span><span data-wf="vertical">Photos <span class="muted">(0 = one for each letter)</span></span><span data-wf="heartsphoto">Hearts</span> <input type="number" id="wfPhotos" min="0" max="8" value="6"></label>
+            <label data-wf="collage vertical">Photo shapes <select id="wfShapes"></select></label>
+          </div>
+          <div class="grid2">
+            <label data-wf="collage tilted">Layout <input type="number" id="wfSeed" min="0" max="99" value="0"></label>
+            <label class="check"><input type="checkbox" id="wfMirror"> Mirror the layout</label>
+            <label class="check" data-wf="heartsphoto"><input type="checkbox" id="wfCouple" checked> Couple beside the hearts</label>
+          </div>
+          <div class="grid2">
+            <label>Width (mm) <input type="number" id="wfW" min="150" max="380" value="300"></label>
+            <label>Frame width (mm) <input type="number" id="wfRim" min="6" max="20" value="9"></label>
+          </div>
+          <div class="grid2">
+            <label>Layers <select id="wfLayers"></select></label>
+            <label>Stand <select id="wfStand"></select></label>
+          </div>
+          <label class="check"><input type="checkbox" id="wfLine" checked> Engraved line round each photo</label>
+          <p class="hint">The word and the photo frames are cut as one piece. The size to print each photo is shown under the picture. Type the word in English, Arabic, Kurdish or Sureth: check the spelling before cutting.</p>
+        </div>
+
+        <div data-proj="hearttree">
+          <label>For <select id="htUse"></select></label>
+          <label>Names, one per line <span class="muted">(1 to 16, each on its own heart)</span>
+            <textarea id="htNames" rows="5" dir="auto"></textarea>
+          </label>
+          <div class="grid2">
+            <label>Message in the big heart <input type="text" id="htMsg" dir="auto"></label>
+            <label>Name line under it <input type="text" id="htMsgName" dir="auto"></label>
+          </div>
+          <div class="grid2">
+            <label>Base <select id="htBase"></select></label>
+            <label>Line on the base <input type="text" id="htBaseText" dir="auto"></label>
+          </div>
+          <div class="grid2">
+            <label>Height (mm) <input type="number" id="htSize" min="180" max="380" value="300"></label>
+            <label class="check"><input type="checkbox" id="htSym" checked> Both sides the same</label>
+          </div>
+          <div class="grid2">
+            <label>Names font <select id="htFont" class="font-list"></select></label>
+            <label>Message font <select id="htFont2" class="font-list"></select></label>
+          </div>
+          <p class="hint">One piece: the hearts hang on curly branches, the tab under the trunk slots into the base. Typed Arabic, Kurdish or Sureth words work too: check the spelling before cutting.</p>
+        </div>
+
+        <div data-proj="keepsake">
+          <label>Design <select id="ksDesign"></select></label>
+          <label data-ks="familyheart roundtree">Names, one per line <span class="muted">(1 to 10, each on a heart)</span>
+            <textarea id="ksNames" rows="4" dir="auto"></textarea>
+          </label>
+          <label data-ks="couplestand">Names in the heart <input type="text" id="ksCouple" dir="auto"></label>
+          <label data-ks="familyheart roundtree">Names <select id="ksNameHow"></select></label>
+          <div class="grid2" data-ks="couplestand">
+            <label>Frame <select id="ksFrame"></select></label>
+            <label>Couple <select id="ksPose2"></select></label>
+          </div>
+          <label data-ks="coupletree dovering">Couple <select id="ksPose"></select></label>
+          <label><span data-ks="familyheart">Words on the back heart</span><span data-ks="roundtree">Words on the band (empty: no band)</span><span data-ks="heartbeat">Word or sign in the middle</span><span data-ks="coupletree">Words on the hill</span><span data-ks="dovering">First line on the base</span><span data-ks="couplestand">Date under the names</span>
+            <input type="text" id="ksMsg" dir="auto"></label>
+          <div class="grid2">
+            <label>Line on the base <input type="text" id="ksBase1" dir="auto"></label>
+            <label data-ks="familyheart roundtree heartbeat coupletree couplestand">Second line on the base <input type="text" id="ksBase2" dir="auto"></label>
+          </div>
+          <div class="grid2">
+            <label>Base shape <select id="ksBase"></select></label>
+            <label>Size (mm) <input type="number" id="ksSize" min="150" max="380" value="260"></label>
+          </div>
+          <div class="grid2">
+            <label>Font <select id="ksFont" class="font-list"></select></label>
+            <label data-ks="couplestand">Date font <select id="ksFont2" class="font-list"></select></label>
+          </div>
+          <label data-ks="familyheart roundtree coupletree">Leaves <span class="muted">(another number, other leaves)</span> <input type="number" id="ksSeed" min="1" max="99" value="5"></label>
+          <p class="hint">Our own designs, made in the app. The front slots into a base with words engraved on it. Leave a line empty and it is left out. Typed Arabic, Kurdish or Sureth words work too: check the spelling before cutting.</p>
+        </div>
+
+        <div data-proj="makers">
+          <label>Make <select id="mkKind"></select></label>
+          <div class="grid2" data-mk="earrings">
+            <label>Shape <select id="mkShape"></select></label>
+            <label>Style <select id="mkStyle"></select></label>
+          </div>
+          <label data-mk="nightlight">Picture <select id="mkPic"></select></label>
+          <label data-mk="menu">Language of the days <select id="mkLang"></select></label>
+          <label data-mk="tablenum memorial tiered nightlight menu"><span data-mk="tablenum">Table number</span><span data-mk="memorial">Name</span><span data-mk="tiered">Words on the top plate</span><span data-mk="nightlight">Words under the picture</span><span data-mk="menu">Title (empty: "Weekly menu")</span>
+            <input type="text" id="mkLine1" dir="auto"></label>
+          <label data-mk="tablenum memorial"><span data-mk="tablenum">Names under the number</span><span data-mk="memorial">Years</span>
+            <input type="text" id="mkLine2" dir="auto"></label>
+          <div class="grid3">
+            <label><span id="mkSizeLab">Size (mm)</span> <input type="number" id="mkSize" min="25" max="380" value="45"></label>
+            <label data-mk="tiered">Tiers <select id="mkTiers"><option value="2">2</option><option value="3">3</option></select></label>
+            <label data-mk="tiered">Dowel (mm) <input type="number" id="mkDowel" min="5" max="16" value="8"></label>
+          </div>
+          <div class="grid2" data-mk="tablenum memorial tiered nightlight menu">
+            <label>Font <select id="mkFont" class="font-list"></select></label>
+            <label data-mk="tablenum memorial menu">Second font <select id="mkFont2" class="font-list"></select></label>
+          </div>
+          <p class="hint">Our own designs, made in the app, for small makes that people love to buy. Leave a line empty and it is left out. Typed Arabic, Kurdish or Sureth words work too: check the spelling before cutting.</p>
+        </div>
+
+        <div data-proj="stack">
+          <div class="grid2">
+            <label>Shape <select id="stShape"></select></label>
+            <label>Profile <select id="stProfile"></select></label>
+          </div>
+          <label data-st="words">Words (cut as thick 3D letters) <input type="text" id="stWords" dir="auto" value="LOVE"></label>
+          <div class="grid3">
+            <label>Width (mm) <input type="number" id="stSize" min="40" max="380" value="120"></label>
+            <label>Layers <input type="number" id="stLayers" min="2" max="40" value="10"></label>
+            <label data-st="hollow">Wall (mm) <input type="number" id="stWall" min="4" max="30" value="8"></label>
+          </div>
+          <label data-st="solid">Words on the top layer (optional) <input type="text" id="stTop" dir="auto"></label>
+          <label>Font <select id="stFont" class="font-list"></select></label>
+          <label class="check" data-st="solid"><input type="checkbox" id="stPins" checked> A pin hole through the layers, to line them up</label>
+          <label class="check"><input type="checkbox" id="stGuides" checked> A guide line on each layer for the next one (blue, score lightly)</label>
+          <label class="check"><input type="checkbox" id="stNumbers" checked> Layer numbers, engraved where the next layer covers them</label>
+          <p class="hint">Our own design, made in the app. Each layer is cut flat, then glued on the one below into a 3D piece. Height = layers × wood thickness. Hollow bowls and vases are rings on a solid floor: good for keys, sweets or dry flowers.</p>
+        </div>
+
+        <div data-proj="waffle">
+          <label>Form <select id="wgForm"></select></label>
+          <div class="grid2">
+            <label>Width (mm) <input type="number" id="wgSize" min="80" max="380" value="200"></label>
+            <label>Height (mm) <input type="number" id="wgHeight" min="30" max="380" value="100"></label>
+          </div>
+          <div class="grid2">
+            <label>Pieces one way (A) <input type="number" id="wgCount" min="3" max="15" value="7"></label>
+            <label>Pieces across (B) <input type="number" id="wgCount2" min="3" max="15" value="7"></label>
+          </div>
+          <p class="hint">Our own design, made in the app. Every piece has slots that cross the pieces going the other way, so they push together into a 3D form with no glue. The slots are sized for the wood thickness in "Material and fit". Each piece has its name (A1, B3 ...) engraved low down.</p>
+        </div>
+
+        <div data-proj="office">
+          <label>Design <select id="ofDesign"></select></label>
+          <label><span data-of="phone tablet laptop">Name on the front bar</span><span data-of="cards">Name on the front</span><span data-of="nameplate">Name</span><span data-of="pencup">Name on the front</span><span data-of="headphone">Name down the post</span><span data-of="bookends">Words on both bookends</span>
+            <input type="text" id="ofLine1" dir="auto"></label>
+          <label data-of="phone tablet laptop cards nameplate pencup"><span data-of="phone tablet laptop">Second line on the bar (empty: one line)</span><span data-of="cards nameplate">Second line</span><span data-of="pencup">Words on the back</span>
+            <input type="text" id="ofLine2" dir="auto"></label>
+          <label>Picture <select id="ofDeco"></select></label>
+          <div class="grid2">
+            <label><span id="ofSizeLab">Size (mm)</span> <input type="number" id="ofSize" min="70" max="360" value="110"></label>
+            <label data-of="phone tablet laptop"><span data-of="phone tablet">Lean (degrees)</span><span data-of="laptop">Slope (degrees)</span> <input type="number" id="ofAngle" min="8" max="80" value="65"></label>
+          </div>
+          <div class="grid2">
+            <label data-of="phone tablet cards"><span data-of="phone tablet">Slot for the device (mm)</span><span data-of="cards">Space for the cards (mm)</span> <input type="number" id="ofSlot" min="6" max="40" value="13"></label>
+            <label data-of="phone tablet laptop">Width between the sides (mm) <input type="number" id="ofWidth" min="45" max="300" value="62"></label>
+          </div>
+          <div class="grid2">
+            <label>Font <select id="ofFont" class="font-list"></select></label>
+            <label data-of="phone tablet laptop cards nameplate pencup">Second line font <select id="ofFont2" class="font-list"></select></label>
+          </div>
+          <p class="hint">Our own desk designs, made in the app. The pieces slot together (a drop of glue keeps them firm), and every piece fits the 400 × 400 mm bed. A window picture is cut right through; an engraved one is burned on. Leave a line empty and it is left out. Typed Arabic, Kurdish or Sureth words work too: check the spelling before cutting.</p>
+        </div>
+
+        <div data-proj="ruler">
+          <label>Name <input type="text" id="rlName" dir="auto" value="Saleem"></label>
+          <div class="grid2">
+            <label>Shaped end <select id="rlTheme"></select></label>
+            <label>Length <select id="rlLen"></select></label>
+          </div>
+          <label>Layers <select id="rlLayers"></select></label>
+          <div class="grid2">
+            <label>Name font <select id="rlFont" class="font-list"></select></label>
+            <label>Ruler width (mm) <input type="number" id="rlW" min="28" max="45" value="34"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="rlHearts" checked> Little hearts beside the name</label>
+          <p class="hint">Every mm is marked from the 0 line, with longer marks at 5 mm and each cm. Typed Arabic, Kurdish or Sureth names work too: check the spelling before cutting. For two layers, cut the backing from coloured acrylic or card.</p>
+        </div>
+
+        <div data-proj="wordcross">
+          <div class="grid2">
+            <label>Height (mm) <input type="number" id="wcH" min="400" max="1000" value="600"></label>
+            <label>Bar width (mm) <input type="number" id="wcBar" min="25" max="80" value="40"></label>
+          </div>
+          <div class="grid2">
+            <label>Arms across (% of height) <input type="number" id="wcSpan" min="40" max="80" value="55"></label>
+            <label>Ends <select id="wcEnds"></select></label>
+          </div>
+          <label>Heading <input type="text" id="wcHeading" dir="auto" value="I am"></label>
+          <label>Lines, one per line as word | reference <span class="muted">(up to 8)</span>
+            <textarea id="wcLines" rows="6" dir="auto">Strong | Philippians 4:13
+Able | Mark 10:27
+Never alone | Matthew 28:20
+Chosen | 1 Thessalonians 1:4
+Enough | 2 Corinthians 12:9
+Victorious | Romans 8:37</textarea>
+          </label>
+          <label>Words <select id="wcLayout"></select></label>
+          <div class="grid2">
+            <label>Reference <select id="wcRef"></select></label>
+            <label>Side <select id="wcSide"></select></label>
+          </div>
+          <div class="grid2">
+            <label>Word font <select id="wcFont" class="font-list"></select></label>
+            <label>Reference font <select id="wcFont2" class="font-list"></select></label>
+          </div>
+          <label class="check"><input type="checkbox" id="wcHang" checked> Hanging hole at the top</label>
+          <p class="hint">A cross taller than the 400 mm bed is cut in parts that lock with a puzzle tab, with a splice plate glued across the back of each joint. Typed Arabic or Sureth lines go on the left of the stem: check the spelling before cutting.</p>
+        </div>
+
+        <div data-proj="textcross">
+          <div class="grid2">
+            <label>Style <select id="tcStyle"></select></label>
+            <label>Words <select id="tcPreset"></select></label>
+          </div>
+          <label>The words <span class="muted">(any language; put *stars* round a word to make it big)</span>
+            <textarea id="tcText" rows="5" dir="auto"></textarea>
+          </label>
+          <label data-tc="block">Big words, with commas <input type="text" id="tcBig" dir="auto"></label>
+          <div class="grid2">
+            <label><span id="tcHLabel">Height (mm)</span> <input type="number" id="tcH" min="200" max="600" value="400"></label>
+            <label>Font <select id="tcFont" class="font-list"></select></label>
+          </div>
+          <label data-tc="calligraphy">Words <select id="tcHow"></select></label>
+          <label data-tc="round">Rims <select id="tcEdge"></select></label>
+          <label class="check"><input type="checkbox" id="tcHang" checked> Hanging hole at the top</label>
+          <p class="hint">Over 390 mm tall, the cross is cut in parts that join across the stem, with a splice plate glued on the back. A round panel stays in one piece, up to 390 mm across. Check the spelling of typed words before cutting.</p>
+        </div>
+
+        <div data-proj="xmas3d">
+          <div class="grid2">
+            <label>Build <select id="x3Kind"></select></label>
+            <label><span id="x3SizeLabel">Size (mm)</span> <input type="number" id="x3Size" min="40" max="380" value="120"></label>
+          </div>
+          <div class="grid2" id="x3PatternRow">
+            <label>Pattern <select id="x3Pattern"></select></label>
+          </div>
+          <label>Greeting <input type="text" id="x3Words" dir="auto" value="Merry Christmas"></label>
+          <label>Names, one per line <span class="muted">(family tree: up to 9; layered snowflake: one set each)</span>
+            <textarea id="x3Name" rows="3" dir="auto">Saleem</textarea>
+          </label>
+          <div class="grid2">
+            <label>Language <select id="x3Lang" class="lang-list"></select></label>
+            <label>Font <select id="x3Font" class="font-list"></select></label>
+          </div>
+        </div>
+
+        <div data-proj="xmas3">
+          <div class="grid2">
+            <label>Build <select id="xlKind"></select></label>
+            <label><span id="xlSizeLabel">Size (mm)</span> <input type="number" id="xlSize" min="70" max="390" value="170"></label>
+          </div>
+          <div class="grid2">
+            <label id="xlSceneRow"><span id="xlSceneLabel">Scene</span> <select id="xlScene"></select></label>
+            <label id="xlCountRow"><span id="xlCountLabel">How many</span> <input type="number" id="xlCount" min="3" max="8" value="4"></label>
+            <label id="xlMountRow">Stand or wall <select id="xlMount"></select></label>
+          </div>
+          <label id="xlWordsRow">Words <input type="text" id="xlWords" dir="auto" value="Merry Christmas"></label>
+          <label><span id="xlNameLabel">Name</span>
+            <textarea id="xlName" rows="2" dir="auto"></textarea>
+          </label>
+          <div class="grid2">
+            <label>Language <select id="xlLang" class="lang-list"></select></label>
+            <label>Font <select id="xlFont" class="font-list"></select></label>
+          </div>
+        </div>
+
+        <div data-proj="xmas4">
+          <div class="grid2">
+            <label>Build <select id="x4Kind"></select></label>
+            <label><span id="x4SizeLabel">Size (mm)</span> <input type="number" id="x4Size" min="70" max="300" value="220"></label>
+          </div>
+          <div class="grid2">
+            <label id="x4SceneRow">Scenes <select id="x4Scene"></select></label>
+            <label id="x4HeightRow">Wall height (mm) <input type="number" id="x4Height" min="50" max="220" value="120"></label>
+            <label id="x4RoofRow">Roof <select id="x4Roof"></select></label>
+            <label id="x4SideRow">Side walls <select id="x4Side"></select></label>
+          </div>
+          <div class="grid2" id="x4HouseRow">
+            <label class="check"><input type="checkbox" id="x4Base" checked> Base plate</label>
+            <label class="check"><input type="checkbox" id="x4Light" checked> Tea light opening</label>
+          </div>
+          <label><span id="x4NameLabel">Name</span>
+            <textarea id="x4Name" rows="2" dir="auto"></textarea>
+          </label>
+          <div class="grid2">
+            <label>Language <select id="x4Lang" class="lang-list"></select></label>
+            <label>Font <select id="x4Font" class="font-list"></select></label>
+          </div>
+        </div>
+
+        <div data-proj="xmas5">
+          <div class="grid2">
+            <label>Build <select id="x5Kind"></select></label>
+            <label><span id="x5SizeLabel">Size (mm)</span> <input type="number" id="x5Size" min="60" max="380" value="100"></label>
+          </div>
+          <div class="grid2">
+            <label>Pattern <select id="x5Pattern"></select></label>
+            <label id="x5CountRow"><span id="x5CountLabel">How many</span> <input type="number" id="x5Count" min="1" max="4" value="2"></label>
+          </div>
+          <div class="grid2">
+            <label id="x5RingRow">Ring <select id="x5Ring"></select></label>
+            <label id="x5TopRow">Top <select id="x5Top"></select></label>
+          </div>
+          <label id="x5NameRow"><span id="x5NameLabel">Name</span> <input type="text" id="x5Name" dir="auto" value=""></label>
+          <div class="grid2" id="x5FontRow">
+            <label>Language <select id="x5Lang" class="lang-list"></select></label>
+            <label>Font <select id="x5Font" class="font-list"></select></label>
+          </div>
+          <p class="hint">Every piece slots together; slots are cut 0.2 mm wider than the wood. A drop of glue keeps it for years.</p>
+        </div>
+
+        <div data-proj="xflat">
+          <div class="grid2">
+            <label>Design <select id="xfKind"></select></label>
+            <label><span id="xfSizeLabel">Size (mm)</span> <input type="number" id="xfSize" min="40" max="390" value="160"></label>
+          </div>
+          <div class="grid2">
+            <label><span id="xfStyleLabel">Style</span> <select id="xfStyle"></select></label>
+            <label><span id="xfHowLabel">How</span> <select id="xfHow"></select></label>
+          </div>
+          <label data-xf="words">Words <input type="text" id="xfWords" dir="auto" value="Merry Christmas"></label>
+          <div class="grid2">
+            <label data-xf="name">Name <input type="text" id="xfName" dir="auto" value="For Saleem"></label>
+            <label data-xf="letter">Letter <span class="muted">(empty: the first letter of the name)</span> <input type="text" id="xfLetter" dir="auto" maxlength="4"></label>
+            <label data-xf="year">Year <input type="text" id="xfYear" dir="auto" value="2026"></label>
+          </div>
+          <label data-xf="line">Second line <input type="text" id="xfLine" dir="auto" value="Love, Grandma"></label>
+          <div class="grid2">
+            <label>Language <select id="xfLang" class="lang-list"></select></label>
+            <label>Font <select id="xfFont" class="font-list"></select></label>
+          </div>
+          <label>Second font <span class="muted">(small lines, year)</span> <select id="xfFont2" class="font-list"></select></label>
+          <p class="hint">Every piece is one part with joins of 2 mm or more and a hanging loop where it hangs. Typed Arabic, Kurdish or Sureth words work too: check the spelling before cutting.</p>
+        </div>
+
+        <div data-proj="gift">
+          <div class="grid2">
+            <label>Gift <select id="giftKind"></select></label>
+            <label><span id="giftSizeLabel">Size (mm)</span> <input type="number" id="giftSize" min="110" max="380" value="300"></label>
+          </div>
+          <div class="grid2" data-gift="guitar handbag">
+            <label>Depth (mm) <input type="number" id="giftDepth" min="20" max="150" value="40"></label>
+          </div>
+          <div class="grid2">
+            <label>Words or greeting <span class="muted">(optional)</span> <input type="text" id="giftWords" dir="auto" placeholder="e.g. Happy New Year"></label>
+            <label>Name <span class="muted">(optional)</span> <input type="text" id="giftName" dir="auto" placeholder="e.g. Saleem"></label>
+          </div>
+          <div class="grid2" data-gift="ringcal deskcal">
+            <label>Year <input type="number" id="giftYear" min="2024" max="2100" value="2027"></label>
+            <label>Calendar language <select id="giftLang"></select></label>
+          </div>
+          <label data-gift="ringcal deskcal">Your own month names <span class="muted">(optional, all 12, one per line)</span>
+            <textarea id="giftMonths" rows="3" dir="auto"></textarea>
+          </label>
+          <p class="muted small" data-gift="ringcal deskcal">Kurdish and Sureth calendars use numbers for months and days unless you type your own month names here.</p>
+          <div class="grid2">
+            <label>Font <select id="giftFont" class="font-list"></select></label>
+          </div>
+        </div>
+
+        <div data-proj="cal2">
+          <div class="grid2">
+            <label>Calendar <select id="c2Kind"></select></label>
+            <label><span id="c2SizeLabel">Width (mm)</span> <input type="number" id="c2Size" min="200" max="560" value="300"></label>
+          </div>
+          <div class="grid2">
+            <label data-c2="yearplate cube3d">Year <input type="number" id="c2Year" min="1900" max="2200" value="2027"></label>
+            <label>Language <select id="c2Lang"></select></label>
+          </div>
+          <div class="grid2">
+            <label data-c2="yearplate cube3d slider pegboard">Week starts on <select id="c2Week"></select></label>
+            <label>Numbers <select id="c2Digits"></select></label>
+          </div>
+          <div class="grid2" data-c2="yearplate slider pegboard">
+            <label>Theme <select id="c2Theme"></select></label>
+            <label>Made as <select id="c2Use"></select></label>
+          </div>
+          <div class="grid2">
+            <label data-c2="yearplate">Months <select id="c2Layout"></select></label>
+            <label data-c2="cube3d">Scene <select id="c2Scene"></select></label>
+            <label data-c2="slider pegboard">Shows <select id="c2Slides"></select></label>
+            <label data-c2="pegboard">Pegs <select id="c2Peg"></select></label>
+          </div>
+          <div data-c2="yearplate">
+            <div class="grid2">
+              <label>First name <span class="muted">(couple theme)</span> <input type="text" id="c2Name1" dir="auto" placeholder="e.g. Saleem"></label>
+              <label>Second name <input type="text" id="c2Name2" dir="auto" placeholder="e.g. Family"></label>
+            </div>
+            <div class="grid2">
+              <label>Between the names <input type="text" id="c2Joiner" dir="auto" value="&amp;"></label>
+              <label>Names font <select id="c2NameFont" class="font-list"></select></label>
+            </div>
+          </div>
+          <label data-c2="yearplate cube3d">Special day <span class="muted">(gets a heart, e.g. 2027-05-16)</span> <input type="text" id="c2Date" placeholder="2027-05-16"></label>
+          <label>Words <span class="muted">(optional)</span> <input type="text" id="c2Words" dir="auto" placeholder="e.g. Our home"></label>
+          <label>Your own month names <span class="muted">(optional, all 12, one per line)</span>
+            <textarea id="c2Months" rows="3" dir="auto"></textarea>
+          </label>
+          <label data-c2="yearplate cube3d slider pegboard">Your own weekday names <span class="muted">(optional, all 7, Sunday first, one per line)</span>
+            <textarea id="c2Days" rows="3" dir="auto"></textarea>
+          </label>
+          <p class="muted small">Kurdish and Sureth calendars use numbers for months unless you type your own names here.</p>
+          <div class="grid2">
+            <label>Font <select id="c2Font" class="font-list"></select></label>
+            <label>Words font <select id="c2Font2" class="font-list"></select></label>
+          </div>
+        </div>
+
+        <div data-proj="starsign">
+          <div class="grid2">
+            <label>Star sign <select id="starSign"></select></label>
+            <label>Made as
+              <select id="starHow"><option value="plate">Plate with the stars cut through</option><option value="engrave">Plate with the stars engraved</option><option value="alone">Only the stars (one wooden piece)</option></select>
+            </label>
+          </div>
+          <div class="grid2">
+            <label>Plate shape <select id="starShape"></select></label>
+            <label>Width (mm) <input type="number" id="starW" min="50" max="280" value="120"></label>
+          </div>
+          <div class="grid2">
+            <label>Stars look like
+              <select id="starKind"><option value="star">Little stars</option><option value="dot">Round dots</option></select>
+            </label>
+            <label>Name <input type="text" id="starName" dir="auto" placeholder="e.g. Saleem"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="starShowName" checked> Write the star sign's name and dates</label>
+          <label class="check"><input type="checkbox" id="starHole" checked> Hanging loop with a hole</label>
+        </div>
+
+        <div data-proj="tags">
+          <label>Names, one per line
+            <textarea id="tagNames" rows="4" dir="auto">Saleem
+Mom
+Alqosh</textarea>
+          </label>
+          <div class="grid2">
+            <label>Tag shape <select id="tagShape"></select></label>
+            <label>Hole <select id="tagHole"><option value="left">Left</option><option value="top">Top</option><option value="none">No hole</option></select></label>
+          </div>
+          <div class="grid2">
+            <label>Width (mm) <input type="number" id="tagW" min="30" max="200" value="70"></label>
+            <label>Height (mm) <input type="number" id="tagH" min="15" max="120" value="30"></label>
+          </div>
+          <div class="grid2">
+            <label>Font <select id="tagFont" class="font-list"></select></label>
+            <label>Small picture <select id="tagMotif" class="motif-list"></select></label>
+          </div>
+        </div>
+
+        <div data-proj="ornament tissue jewelry tree frame lamp box flexbox" class="proj-text">
+          <label>Language of the words <select id="projLang" class="lang-list"></select></label>
+          <label>Words to engrave <span class="muted">(optional)</span>
+            <input type="text" id="projText1" dir="auto" placeholder="e.g. a name, or Merry Christmas">
+          </label>
+          <div class="grid2">
+            <label>Font <select id="projFont1" class="font-list"></select></label>
+            <label>Second line <input type="text" id="projText2" dir="auto" placeholder="e.g. 2026"></label>
+          </div>
+          <label>Second line font <select id="projFont2" class="font-list"></select></label>
+        </div>
+        <div data-proj="tags">
+          <label>Second line on every tag <span class="muted">(optional)</span>
+            <input type="text" id="tagLine2" dir="auto" placeholder="e.g. Christmas 2026">
+          </label>
+        </div>
+
+        <details class="mat">
+          <summary>Material and fit</summary>
+          <div class="grid3">
+            <label>Thickness (mm) <input type="number" id="matT" min="1" max="10" step="0.1" value="3"></label>
+            <label>Slot (mm) <input type="number" id="slotMM" min="1" max="12" step="0.05" value="3.2"></label>
+            <label>Kerf (mm) <input type="number" id="kerf" min="0" max="0.5" step="0.01" value="0.1"></label>
+          </div>
+          <p class="hint">Kerf is the width the laser burns away. A bigger kerf makes the finger joints tighter. Test on one corner first.</p>
+        </details>
+
+        <details class="mergebox" id="mergeBox">
+          <summary>Put my picture in it</summary>
+          <p class="hint">Use a photo, a screenshot or a design you made inside this project: in a frame's window, on an ornament, a heart, a tag, a plaque or a map.</p>
+          <label class="check"><input type="checkbox" id="mergeOn"> Put a picture in this project</label>
+          <div data-needs="mergeOn">
+            <div class="merge-pick">
+              <img id="mergeThumb" alt="" hidden>
+              <span id="mergeName" class="muted">No picture chosen yet.</span>
+            </div>
+            <div class="row">
+              <button type="button" class="small" id="mergeChoose">Choose a picture</button>
+              <button type="button" class="small" id="mergePaste">Paste a screenshot</button>
+              <button type="button" class="small" id="mergeUseMain">Use my main picture</button>
+              <button type="button" class="small" id="mergeUseDesign" title="The design on the screen now becomes the picture">Use the design on screen</button>
+            </div>
+            <input type="file" id="mergeFile" accept="image/*,.svg,.dxf,.pdf" hidden>
+            <label>Or one of My SVG files <select id="mergeMine"><option value="">Choose…</option></select></label>
+            <label>How
+              <select id="mergeMode">
+                <option value="engrave">Engrave the picture inside the piece</option>
+                <option value="cut">Cut the picture into it (dark parts stay as wood)</option>
+                <option value="shape">The picture's outline becomes the shape</option>
+              </select>
+            </label>
+            <label>Look
+              <select id="mergeStyle">
+                <option value="halftone">Dots (halftone), for photos</option>
+                <option value="stipple">Sprinkled dots</option>
+                <option value="lines">Engraving lines</option>
+                <option value="waves">Wavy lines</option>
+                <option value="hatch">Cross-hatch lines</option>
+                <option value="trace">Dark areas, traced (logos, drawings, screenshots)</option>
+              </select>
+            </label>
+            <label class="check"><input type="checkbox" id="mergeInside" checked> Keep it inside the window or the inner area</label>
+            <div class="grid2">
+              <label>Size <span class="val" data-for="mergeScale"></span><input type="range" id="mergeScale" min="40" max="250" step="5" value="100"></label>
+              <label>Turn <span class="val" data-for="mergeRot"></span><input type="range" id="mergeRot" min="-180" max="180" step="5" value="0"></label>
+              <label>Move right (mm) <input type="number" id="mergeX" min="-200" max="200" step="1" value="0"></label>
+              <label>Move down (mm) <input type="number" id="mergeY" min="-200" max="200" step="1" value="0"></label>
+            </div>
+            <label>Dot and line size <span class="val" data-for="mergeCell"></span><input type="range" id="mergeCell" min="0.6" max="4" step="0.1" value="1.4"></label>
+            <label class="check"><input type="checkbox" id="mergeInvert"> Swap light and dark</label>
+            <label>Words on it <span class="muted">(optional)</span> <input type="text" id="mergeText" dir="auto" placeholder="e.g. Our family, 2026"></label>
+            <div class="grid2">
+              <label>Font <select id="mergeFont" class="font-list"></select></label>
+              <label>Where <select id="mergeTextPos"><option value="bottom">Bottom</option><option value="top">Top</option><option value="middle">Middle</option></select></label>
+            </div>
+            <p class="hint">A frame keeps its window open: the picture is engraved on the back and shows through. With "Cut", the light parts of the picture are cut out and the rest stays joined to the piece.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 2. Output -->
+    <section class="card">
+      <h2><span class="num">2</span> Make it</h2>
+      <div data-show="image idea">
+        <p class="sub">Pick a look, or choose below.</p>
+        <div class="chips" id="looks"></div>
+      </div>
+      <div class="modes" id="modes" data-show="image text idea">
+        <button class="mode active" data-mode="engrave"><b>Engrave</b><small>Design burnt in, border cut</small></button>
+        <button class="mode" data-mode="cutout"><b>Cut-out</b><small>The shape itself is cut</small></button>
+        <button class="mode" data-mode="stencil"><b>Stencil</b><small>Holes in a plate, with bridges</small></button>
+        <button class="mode" data-mode="score"><b>Score lines</b><small>Outlines only, blue</small></button>
+        <button class="mode" data-mode="layered"><b>Layered</b><small>Stacked sheets, 3D look</small></button>
+        <button class="mode" data-mode="photo"><b>Photo engrave</b><small>Dotted photo, border cut</small></button>
+      </div>
+      <div class="grid2" data-show="image text idea">
+        <label>Width (mm) <input type="number" id="width" min="10" max="1000" step="1" value="120"></label>
+        <label>Height (mm) <input type="text" id="heightOut" readonly value="–"></label>
+      </div>
+      <div class="grid2">
+        <label>Bed width (mm) <input type="number" id="bedW" min="50" max="2000" value="300"></label>
+        <label>Bed height (mm) <input type="number" id="bedH" min="50" max="2000" value="300"></label>
+      </div>
+      <label>Your laser
+        <select id="machine"><option value="x20pro">Atomstack X20 Pro (20 W, 400 × 400 mm)</option><option value="other">Another laser</option></select>
+      </label>
+      <details class="lasercfg">
+        <summary>Laser speed and power (for the LightBurn file and G-code)</summary>
+        <p class="hint">Starting points for 3 mm plywood. Every wood burns differently, so test a small square on a scrap first.</p>
+        <div class="grid3">
+          <b>Engrave</b>
+          <label>Speed (mm/min) <input type="number" id="lzEngF" min="100" max="20000" step="100" value="6000"></label>
+          <label>Power (%) <input type="number" id="lzEngP" min="1" max="100" value="25"></label>
+          <b>Score lines</b>
+          <label>Speed (mm/min) <input type="number" id="lzScoF" min="100" max="20000" step="100" value="3000"></label>
+          <label>Power (%) <input type="number" id="lzScoP" min="1" max="100" value="12"></label>
+          <b>Cut</b>
+          <label>Speed (mm/min) <input type="number" id="lzCutF" min="50" max="6000" step="10" value="400"></label>
+          <label>Power (%) <input type="number" id="lzCutP" min="1" max="100" value="100"></label>
+        </div>
+        <div class="grid3">
+          <label>Cut passes <input type="number" id="lzPasses" min="1" max="10" value="1"></label>
+          <label>Engrave lines per mm <input type="number" id="lzLpmm" min="4" max="20" value="10"></label>
+          <label>Full power value (S) <input type="number" id="lzSmax" min="100" max="10000" value="1000"></label>
+        </div>
+        <label>Material
+          <select id="lzMaterial"></select>
+        </label>
+        <p class="hint" id="lzMatNote"></p>
+        <label>Start the job from
+          <select id="lzOrigin"><option value="here">Where the laser head stands (front-left corner of the job)</option><option value="home">The machine's home corner</option></select>
+        </label>
+        <label>Point of the job under the laser head
+          <select id="lzAnchor"><option value="bl">Front left corner</option><option value="bc">Front middle</option><option value="br">Front right corner</option><option value="ml">Middle left</option><option value="c">Centre</option><option value="mr">Middle right</option><option value="tl">Back left corner</option><option value="tc">Back middle</option><option value="tr">Back right corner</option></select>
+        </label>
+        <div class="grid2">
+          <label>Small tabs on cut outlines <select id="lzTabs"><option value="0">None</option><option value="2">2 per piece</option><option value="4">4 per piece</option></select></label>
+          <label>Tab width (mm) <input type="number" id="lzTabMM" min="0.2" max="3" step="0.1" value="0.6"></label>
+        </div>
+        <div class="grid2">
+          <label>Score lines as
+            <select id="lzPerf"><option value="none">Normal lines</option><option value="score">Dotted (perforated, for folding card)</option></select>
+          </label>
+          <label class="check"><input type="checkbox" id="lzM4" checked> Dynamic power (M4), cleaner corners</label>
+        </div>
+        <p class="hint">Tabs keep small pieces from falling through the honeycomb bed. Snap them out after the job.</p>
+        <div class="row">
+          <button type="button" class="small" id="lzTest">Speed and power test card</button>
+          <button type="button" class="small" id="lzFocus">Focus test</button>
+          <button type="button" class="small" id="lzKerf" title="Ten strips to cut and measure, to find your laser's kerf">Kerf test</button>
+          <button type="button" class="small" id="lzFit" title="Slots a little narrower and wider than your wood, to find the one that fits snugly">Slot fit test</button>
+          <button type="button" class="small" id="lzCopySet" title="Copy these speeds and powers, in the units LightBurn and LaserGRBL use">Copy settings</button>
+        </div>
+        <p class="hint">Slot fit test: push the small tab into each slot. The number under the snug one is the slot width to type in. Kerf test: cut the ten 10 mm strips, push them tight together and measure: kerf = (100 − what you measure) ÷ 10.</p>
+        <label>My notes for this job (cleared when you close the app) <textarea id="jobNotes" rows="2" placeholder="e.g. birch 3 mm from the shop, 2 passes, tape on top"></textarea></label>
+      </details>
+      <details class="lasercfg" id="bedTools">
+        <summary>Copies on the bed, big designs and job time</summary>
+        <p class="hint" id="lzTime">Make a design to see how long the laser will take.</p>
+        <p><button type="button" class="small" id="playJob2">Play the job</button></p>
+        <b>Copies on the bed</b>
+        <div class="grid3">
+          <label>Across <input type="number" id="cpCols" min="1" max="30" value="1"></label>
+          <label>Down <input type="number" id="cpRows" min="1" max="30" value="1"></label>
+          <label>Gap (mm) <input type="number" id="cpGap" min="0" max="50" step="0.5" value="3"></label>
+        </div>
+        <div class="row">
+          <button type="button" class="small" id="cpFill">Fill the bed</button>
+          <button type="button" class="small ghost" id="cpOne">Just one</button>
+        </div>
+        <p class="hint">Burn many of the same piece in one job, like tags or ornaments. Works with every download.</p>
+        <b>Too big for the bed?</b>
+        <label class="check"><input type="checkbox" id="spOn"> Split the design into pieces that fit</label>
+        <div class="grid3" data-needs="spOn">
+          <label>Largest piece width (mm) <input type="number" id="spW" min="60" max="2000" value="400"></label>
+          <label>Largest piece height (mm) <input type="number" id="spH" min="60" max="2000" value="400"></label>
+          <label>Join with
+            <select id="spJoint"><option value="keys">Butterfly keys</option><option value="puzzle">Jigsaw joints (pieces lock together)</option><option value="plates">Plates glued on the back</option></select>
+          </label>
+        </div>
+        <label class="check" data-needs="spOn"><input type="checkbox" id="spNum" checked> Engrave a small number on each piece</label>
+        <p class="hint" data-needs="spOn">For big signs and wall art. Each piece and its keys or plates come as their own sheets.</p>
+        <div data-norebuild>
+        <b>Cost and price</b>
+        <div class="grid3">
+          <label>Wood sheet width (mm) <input type="number" id="csW" min="50" max="3000" value="600"></label>
+          <label>Wood sheet height (mm) <input type="number" id="csH" min="50" max="3000" value="400"></label>
+          <label>Price of one sheet <input type="number" id="csP" min="0" step="any" value="0"></label>
+          <label>Laser cost per hour <input type="number" id="csRate" min="0" step="any" value="0"></label>
+          <label>Your time per job (min) <input type="number" id="csMin" min="0" max="600" value="5"></label>
+          <label>Waste (%) <input type="number" id="csWaste" min="0" max="200" value="15"></label>
+        </div>
+        <label>Sell price = cost × <input type="number" id="csMk" min="1" max="20" step="0.1" value="2.5"></label>
+        <p class="hint" id="csOut">Type the price of a sheet of wood to see what this job costs.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- 3. Settings -->
+    <section class="card" data-show="image text idea">
+      <h2><span class="num">3</span> Fine-tune</h2>
+
+      <details open data-show="image idea">
+        <summary>Picture cleanup</summary>
+        <label>How to trace
+          <select id="traceStyle">
+            <option value="fill">Dark areas (logos, silhouettes)</option>
+            <option value="adaptive">Drawings with uneven light or shadows</option>
+            <option value="edges">Outlines of the shapes (for score lines)</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="removeBg"> Remove the background (plain colour behind)</label>
+        <label data-needs="removeBg">Background tolerance <span class="val" data-for="bgTol"></span><input type="range" id="bgTol" min="5" max="120" step="1" value="40"></label>
+        <label class="check"><input type="checkbox" id="trim" checked> Trim empty space around the picture</label>
+        <label class="check"><input type="checkbox" id="curves" checked> Smooth curves (fewer jagged steps)</label>
+        <label>Tracing quality
+          <select id="quality"><option value="normal">Normal</option><option value="hd">HD, very accurate (silhouettes, logos)</option></select>
+        </label>
+        <label id="detailRow">Detail <span class="val" data-for="detail"></span><input type="range" id="detail" min="1" max="10" step="1" value="8"></label>
+        <label class="check"><input type="checkbox" id="autoThr" checked> Automatic threshold</label>
+        <label>Threshold <span class="val" data-for="threshold"></span><input type="range" id="threshold" min="1" max="254" value="128" disabled></label>
+        <label class="check"><input type="checkbox" id="invert"> Invert (light parts are the design)</label>
+        <label>Soften picture (mm) <span class="val" data-for="blurMM"></span><input type="range" id="blurMM" min="0" max="2" step="0.05" value="0"></label>
+        <label>Remove specks smaller than (mm²) <span class="val" data-for="minSpeckMM2"></span><input type="range" id="minSpeckMM2" min="0" max="20" step="0.1" value="0.5"></label>
+        <label>Fill small holes up to (mm²) <span class="val" data-for="fillHolesMM2"></span><input type="range" id="fillHolesMM2" min="0" max="20" step="0.1" value="0"></label>
+      </details>
+
+      <details data-show-mode="engrave score stencil layered photo">
+        <summary>Border</summary>
+        <label>Border shape
+          <select id="border">
+            <option value="outline">Follow the design (outline)</option>
+            <option value="rect">Rectangle</option>
+            <option value="rounded">Rounded rectangle</option>
+            <option value="circle">Circle</option>
+            <option value="oval">Oval</option>
+            <option value="none">No border (engrave only)</option>
+          </select>
+        </label>
+        <label data-border="outline">Outline distance (mm) <span class="val" data-for="offsetMM"></span><input type="range" id="offsetMM" min="1" max="20" step="0.5" value="3"></label>
+        <label data-border="rect rounded circle oval">Gap to border (mm) <span class="val" data-for="gapMM"></span><input type="range" id="gapMM" min="0" max="40" step="0.5" value="5"></label>
+        <label data-border="rounded">Corner radius (mm) <span class="val" data-for="cornerMM"></span><input type="range" id="cornerMM" min="0" max="40" step="0.5" value="6"></label>
+      </details>
+
+      <details data-show-mode="cutout layered">
+        <summary>Joining</summary>
+        <label>Join letters / parts (mm) <span class="val" data-for="weldMM"></span><input type="range" id="weldMM" min="0" max="5" step="0.1" value="0"></label>
+        <label class="check" data-show-mode="cutout"><input type="checkbox" id="silhouette"> Outer edge only (no inner holes)</label>
+      </details>
+
+      <details data-show-mode="stencil">
+        <summary>Stencil bridges</summary>
+        <label class="check"><input type="checkbox" id="bridges" checked> Add bridges so middles stay in place</label>
+        <label>Bridge width (mm) <span class="val" data-for="bridgeMM"></span><input type="range" id="bridgeMM" min="1" max="6" step="0.5" value="2"></label>
+      </details>
+
+      <details data-show-mode="layered">
+        <summary>Layers</summary>
+        <label data-show="image idea">Number of layers <span class="val" data-for="layers"></span><input type="range" id="layers" min="2" max="8" step="1" value="4"></label>
+        <label>Solid frame width (mm) <span class="val" data-for="frameMM"></span><input type="range" id="frameMM" min="2" max="20" step="0.5" value="6"></label>
+        <label class="check" data-show="image idea"><input type="checkbox" id="relPins"> Two pin holes in the frame, to line the layers up</label>
+        <p class="hint">Cut each layer from your 3 mm sheet and glue them in order, layer 1 on top. For a photo relief, pick a clear photo with a plain background: dark parts go deep, light parts stay on top. 5 layers in a 10 mm frame make good wall art.</p>
+      </details>
+
+      <details data-show-mode="photo">
+        <summary>Photo</summary>
+        <label>Dots
+          <select id="dither">
+            <option value="fs">Smooth dots (Floyd–Steinberg)</option>
+            <option value="atkinson">High contrast dots (Atkinson)</option>
+            <option value="bayer">Pattern dots (ordered)</option>
+            <option value="threshold">Black and white only</option>
+            <optgroup label="Drawn as lines and dots (sharp at any size)">
+              <option value="halftone">Halftone dots</option>
+              <option value="stipple">Stipple dots</option>
+              <option value="lines">Engraving lines</option>
+              <option value="waves">Wavy lines</option>
+              <option value="hatch">Cross-hatch (thin lines)</option>
+            </optgroup>
+          </select>
+        </label>
+        <label id="cellRow">Dot and line spacing (mm) <span class="val" data-for="cellMM"></span><input type="range" id="cellMM" min="0.6" max="4" step="0.1" value="1.4"></label>
+        <label>Brightness <span class="val" data-for="brightness"></span><input type="range" id="brightness" min="-0.5" max="0.5" step="0.01" value="0"></label>
+        <label>Contrast <span class="val" data-for="contrast"></span><input type="range" id="contrast" min="0.3" max="3" step="0.05" value="1.2"></label>
+        <label>Gamma <span class="val" data-for="gamma"></span><input type="range" id="gamma" min="0.4" max="2.5" step="0.05" value="1"></label>
+        <label>Resolution (dots per mm) <span class="val" data-for="lpmm"></span><input type="range" id="lpmm" min="4" max="20" step="1" value="10"></label>
+        <label class="check"><input type="checkbox" id="photoInvert"> Invert (for dark wood or acrylic)</label>
+        <label class="check"><input type="checkbox" id="puzzleOn"> Cut it as a jigsaw puzzle</label>
+        <div class="grid2" data-needs="puzzleOn">
+          <label>Rows <input type="number" id="puzRows" min="1" max="30" value="4"></label>
+          <label>Columns <input type="number" id="puzCols" min="1" max="30" value="5"></label>
+        </div>
+      </details>
+
+      <details data-show-mode="engrave score cutout stencil layered photo">
+        <summary>Hanging hole</summary>
+        <label class="check"><input type="checkbox" id="holeOn"> Add a hole for hanging</label>
+        <label>Hole diameter (mm) <span class="val" data-for="holeD"></span><input type="range" id="holeD" min="2" max="12" step="0.5" value="4"></label>
+        <label>Wood around the hole (mm) <span class="val" data-for="holeRim"></span><input type="range" id="holeRim" min="1.5" max="8" step="0.5" value="3"></label>
+      </details>
+
+      <details data-show-mode="engrave score cutout stencil layered">
+        <summary>Quality</summary>
+        <label>Smooth edges (mm) <span class="val" data-for="smoothMM"></span><input type="range" id="smoothMM" min="0" max="1.5" step="0.05" value="0.2"></label>
+        <label>Detail tolerance (mm) <span class="val" data-for="tolMM"></span><input type="range" id="tolMM" min="0.01" max="0.3" step="0.01" value="0.03"></label>
+        <label>Warn below width (mm) <span class="val" data-for="minBridgeMM"></span><input type="range" id="minBridgeMM" min="0" max="5" step="0.1" value="2"></label>
+      </details>
+    </section>
+  </aside>
+
+  <section class="stage">
+    <div class="toolbar">
+      <div class="seg" id="viewSeg">
+        <button class="active" data-view="wood">Wood view</button>
+        <button data-view="laser">Laser colours</button>
+        <button data-view="final">Finished look</button>
+      </div>
+      <div class="seg undoseg" aria-label="History"><button type="button" id="undoBtn" disabled title="Undo the last change (Ctrl+Z)">↶ Undo</button><button type="button" id="redoBtn" disabled title="Redo (Ctrl+Y)">↷ Redo</button></div>
+      <div class="seg" id="sheetSeg" hidden></div>
+      <span class="spacer"></span>
+      <span id="busy" class="busy" hidden>Working…</span>
+      <button class="primary" id="download" disabled>Download SVG</button>
+      <button id="downloadAll" hidden>All layers in one file</button>
+      <button id="savePic" hidden>Save picture</button>
+      <details class="more-dl" id="moreDl">
+        <summary>More downloads</summary>
+        <div class="menu">
+          <button id="saveLbrn" disabled title="A LightBurn project with the engrave, score and cut layers already set">LightBurn file</button>
+          <button id="saveDxf" disabled title="DXF file for LightBurn, LaserGRBL, CAD and Silhouette Studio">DXF</button>
+          <button id="saveGcode" disabled title="G-code for LaserGRBL or LightBurn, ready to run">G-code</button>
+          <button id="sendLaser" disabled title="Send the job to the laser over a USB cable">Send to laser</button>
+          <button id="playJob" disabled title="Watch the order the laser burns and cuts this design, faster than real time">Play the job</button>
+          <button id="copySvg" disabled title="Copy the SVG file to paste into your laser software">Copy SVG</button>
+          <button id="saveCopy" disabled title="Keep this design under My designs to open and change later">Save a copy</button>
+          <button id="reuseDesign" disabled title="Use this design as a picture inside a project: a frame, an ornament, a heart, a tag or a map">Use in a new design</button>
+        </div>
+      </details>
+    </div>
+    <div class="pvwrap" id="pvwrap">
+    <div class="zoombar" id="zoombar" aria-label="Zoom">
+      <button type="button" data-zf="0.6667" title="Zoom out" aria-label="Zoom out">−</button>
+      <button type="button" data-zf="1.5" title="Zoom in" aria-label="Zoom in">+</button>
+      <button type="button" data-z="fit" title="Show the design as big as it fits">Fit design</button>
+      <button type="button" data-z="bed" title="Show the whole laser bed">Whole bed</button>
+      <button type="button" data-zb title="Make the preview fill the screen">Full screen</button>
+    </div>
+    <div class="preview" id="preview">
+      <div class="empty" id="empty">
+        <p class="emptyhead"><b>What would you like to make?</b></p>
+        <div class="startgrid">
+          <button type="button" data-start="image"><b>Start from a picture</b><small>A photo, a drawing or a screenshot</small></button>
+          <button type="button" data-start="text"><b>Type a name</b><small>Sureth, Arabic, Kurdish or English</small></button>
+          <button type="button" data-start="idea"><b>Describe an idea</b><small>AI draws it for you</small></button>
+          <button type="button" data-start="project"><b>Choose a project</b><small>Boxes, ornaments, frames and more</small></button>
+        </div>
+        <p><button type="button" class="primary" data-gallery>See the ready designs</button></p>
+      </div>
+    </div>
+    <p class="zoomhint">Pinch, scroll or double-tap to zoom. Drag to move.</p>
+    </div>
+    <div class="info">
+      <div id="stats" class="stats"></div>
+      <ul id="warnings" class="warnings"></ul>
+      <details id="stepsBox" class="steps" hidden>
+        <summary>How to cut and put it together</summary>
+        <ol id="steps"></ol>
+        <button class="small" id="stepsDl">Download the instructions</button>
+      </details>
+      <section class="showcase" id="showcase" aria-label="Popular projects">
+          <div class="schead"><b>Popular projects</b> <span>Tap one, then change the names and words</span></div>
+          <div class="chips scchips" id="scChips" role="group" aria-label="Show projects for"></div>
+          <div class="scgrid" id="scGrid"></div>
+        </section>
+      <details id="driveBox" class="mine">
+        <summary>Google Drive</summary>
+        <p class="hint" id="driveNote">Keep your designs and pictures in your Google Drive, in a folder called Laser SVG Maker.</p>
+        <div class="lzrow">
+          <button type="button" id="driveSave" disabled>Save this design to Drive</button>
+          <button type="button" id="driveOpen" disabled>Open a picture or SVG from Drive</button>
+          <button type="button" id="driveMine" disabled>Save My SVG files to Drive</button>
+          <button type="button" class="small ghost" id="driveOff" hidden>Disconnect</button>
+        </div>
+      </details>
+      <details id="myBox" class="mine" hidden>
+        <summary>My designs <span class="muted" id="myCount"></span></summary>
+        <ul id="myList"></ul>
+      </details>
+      <p class="foot">Laser SVG Maker · © 2026 Doctor Saleem Andraws. Files you make are yours to cut.</p>
+    </div>
+  </section>
+</main>
+
+<dialog id="laserDlg" class="shapedlg laserdlg">
+  <div class="dlghead"><b>Send to laser</b> <span class="muted" id="lzFor"></span><button type="button" class="small ghost" id="lzClose">Close</button></div>
+  <div class="dlgbody">
+    <p id="lzJob"></p>
+    <p class="hint">Before you start: lay the wood flat, focus the laser, turn on the air assist for cutting, wear the safety glasses, and stay with the machine until it finishes.</p>
+    <div class="lzrow"><button type="button" id="lzConnect">Connect the laser</button><button type="button" id="lzFrame" disabled>Frame (laser off)</button><button type="button" class="primary" id="lzStart" disabled>Start</button></div>
+    <div class="lzrow"><button type="button" id="lzPause" disabled>Pause</button><button type="button" id="lzResume" disabled>Go on</button><button type="button" class="stop" id="lzStop" disabled>Stop</button></div>
+    <div class="lzrow lzmove"><b>Move the head</b> <button type="button" class="small" id="lzHome" disabled title="Sends the head to its home corner ($H)">Go home</button><button type="button" class="small" id="lzUnlock" disabled title="Clears an alarm so the laser takes commands again ($X)">Unlock</button>
+      <select id="lzStep" aria-label="How far"><option value="1">1 mm</option><option value="10" selected>10 mm</option><option value="50">50 mm</option></select>
+      <span class="jogpad" dir="ltr"><button type="button" class="small lzj" data-jog="X-" disabled aria-label="Move left">←</button><button type="button" class="small lzj" data-jog="Y+" disabled aria-label="Move away from you">↑</button><button type="button" class="small lzj" data-jog="Y-" disabled aria-label="Move towards you">↓</button><button type="button" class="small lzj" data-jog="X+" disabled aria-label="Move right">→</button></span></div>
+    <p class="hint">The head moves with the laser off. Use it to put the head where the job should start.</p>
+    <p class="hint" id="lzUsbHint" hidden>On a phone or tablet the laser connects by USB cable only (Atomstack, AlgoLaser Pixi and other GRBL lasers). Keep the screen on and this app open until the job finishes. Wi-Fi does not work from the app, because browsers do not let a web page reach a laser on Wi-Fi.</p>
+    <progress id="lzProg" max="1" value="0" hidden></progress>
+    <p id="lzStatus" class="muted"></p>
+  </div>
+</dialog>
+<dialog id="playDlg" class="shapedlg playdlg" aria-label="Play the job">
+  <div class="dlghead"><b>Play the job</b> <span class="muted" id="pjFor"></span><button type="button" class="small ghost" id="pjClose">Close</button></div>
+  <div class="dlgbody">
+    <div id="pjBox" class="pjbox notranslate"></div>
+    <div class="lzrow pjrow">
+      <button type="button" class="primary" id="pjPlay">Play</button>
+      <select id="pjSpeed" aria-label="How fast"><option value="1">Real time</option><option value="10">10 times faster</option><option value="50" selected>50 times faster</option><option value="200">200 times faster</option></select>
+      <input type="range" id="pjSeek" min="0" max="1000" value="0" aria-label="Where in the job">
+    </div>
+    <p class="muted" id="pjTime"></p>
+    <p class="hint">Red: cut. Blue: score lines. Brown: engraving. Dotted blue: the head moving with the laser off. Nothing is sent to the laser.</p>
+  </div>
+</dialog>
+<dialog id="shapeDlg" class="shapedlg" aria-label="Shapes">
+  <div class="dlghead"><b>Shapes</b> <span class="muted" id="dlgFor"></span><button type="button" class="small ghost" id="dlgClose">Close</button></div>
+  <div class="gtabs" id="dlgTabs"></div>
+  <div class="dlgbody" id="dlgBody"></div>
+  <input type="file" id="svgFiles" accept=".svg,image/svg+xml,.dxf,.pdf,.studio,.studio3,.gsp" multiple hidden>
+</dialog>
+
+<dialog id="freeDlg" class="shapedlg freedlg" aria-label="Free designs library">
+  <div class="dlghead"><b>Free designs library</b> <span class="muted">Free files inside the app, and more free sites</span><button type="button" class="small ghost" id="freeClose">Close</button></div>
+  <div class="dlgbody">
+    <h3 class="freehead">Free files inside this app</h3>
+    <div class="fxbar">
+      <input type="search" id="fxQ" placeholder="Search the free files, e.g. dove, tree, tooth" maxlength="60" aria-label="Search the free files">
+      <select id="fxCat" aria-label="Group"><option value="">All groups</option></select>
+    </div>
+    <p class="muted fxcount" id="fxCount">Loading the free files…</p>
+    <div class="fxgrid" id="fxGrid"></div>
+    <div class="fxmore"><button type="button" class="small" id="fxMore" hidden>Show more</button></div>
+    <p class="freelic" id="fxCredit">Shapes by game-icons.net artists (CC BY 3.0), Font Awesome Free (CC BY 4.0), Microsoft Fluent Emoji (MIT) and Health Icons (public domain, CC0). Free to use and share, also for things you sell. Keep the credit when you share the files themselves.</p>
+    <h3 class="freehead">Search other free sites</h3>
+    <form id="freeSearch" class="freesearch">
+      <input type="search" id="freeQ" placeholder="Search free designs, e.g. dove, cross, heart, tooth" maxlength="80">
+      <select id="freeWhere" aria-label="Search on"><option value="infy">InfySVG</option><option value="openclipart">Openclipart</option><option value="svgrepo">SVG Repo</option><option value="thingiverse">Thingiverse</option><option value="printables">Printables</option><option value="instructables">Instructables</option></select>
+      <button type="submit" class="primary">Search</button>
+    </form>
+    <div class="freecats">
+      <button type="button" class="small" data-freecat="christmas">Christmas</button>
+      <button type="button" class="small" data-freecat="faith">Faith</button>
+      <button type="button" class="small" data-freecat="wedding-love">Wedding and love</button>
+      <button type="button" class="small" data-freecat="valentines">Valentine’s</button>
+      <button type="button" class="small" data-freecat="birthday">Birthday</button>
+      <button type="button" class="small" data-freecat="baby">Baby and kids</button>
+      <button type="button" class="small" data-freecat="animals">Animals</button>
+      <button type="button" class="small" data-freecat="nature">Nature</button>
+      <button type="button" class="small" data-freecat="quotes">Quotes</button>
+      <button type="button" class="small" data-freecat="symbols">Symbols</button>
+      <button type="button" class="small" data-freecat="holidays">Holidays</button>
+      <button type="button" class="small" data-freecat="mothers-day">Mother’s Day</button>
+      <button type="button" class="small" data-freecat="fathers-day">Father’s Day</button>
+      <button type="button" class="small" data-freecat="back-to-school">Back to school</button>
+      <button type="button" class="small" data-freecat="medical-health">Medical and health</button>
+      <button type="button" class="small" data-freecat="buildings">Buildings</button>
+      <button type="button" class="small" data-freecat="maps-flags">Maps and flags</button>
+      <button type="button" class="small" data-freecat="sports">Sports</button>
+      <button type="button" class="small" data-freecat="zodiac-spiritual">Zodiac</button>
+      <button type="button" class="small" data-freecat="new-year">New Year</button>
+    </div>
+    <p class="freelic">Free to use, not to resell the files. Download the SVG or DXF there, then open it here with My SVG files.</p>
+    <div class="row">
+      <button type="button" id="freeAdd" class="primary">Add downloaded files to My SVG files</button>
+      <button type="button" id="freeMine">Open My SVG files</button>
+      <button type="button" id="freeMerge" title="Put a downloaded file inside a frame, ornament or other project">Put a file in a project</button>
+    </div>
+    <p class="hint">Files you add stay only until you close the app or the page. Use them as a shape next to a name, on their own, or inside a project under "Put my picture in it".</p>
+    <h3 class="freehead">More free design sites</h3>
+    <div class="freesites">
+      <a class="freesite" href="https://openclipart.org/" target="_blank" rel="noopener noreferrer"><b>Openclipart</b><span>Drawings and outlines</span><small>Public domain, free for any use</small></a>
+      <a class="freesite" href="https://freesvg.org/" target="_blank" rel="noopener noreferrer"><b>FreeSVG</b><span>Vectors in many themes</span><small>CC0, free even to sell products</small></a>
+      <a class="freesite" href="https://www.svgrepo.com/" target="_blank" rel="noopener noreferrer"><b>SVG Repo</b><span>Icons and simple shapes</span><small>Open licences; check each file</small></a>
+      <a class="freesite" href="https://3axis.co/" target="_blank" rel="noopener noreferrer"><b>3axis.co</b><span>Laser and CNC files: boxes, lamps, puzzles, clocks</span><small>Check the licence page before selling</small></a>
+      <a class="freesite" href="https://www.atomm.com/laser-projects" target="_blank" rel="noopener noreferrer"><b>Atomm</b><span>Free laser projects, filter by machine, material and licence</span><small>Free sign-up; licence set per project; files mostly XCS</small></a>
+      <a class="freesite" href="https://makerworld.com/" target="_blank" rel="noopener noreferrer"><b>MakerWorld</b><span>Laser and cut projects, filter by licence</span><small>Licence set per project</small></a>
+      <a class="freesite" href="https://www.thingiverse.com/" target="_blank" rel="noopener noreferrer"><b>Thingiverse</b><span>Search "laser cut" for SVG and DXF</span><small>Licence set per file</small></a>
+      <a class="freesite" href="https://www.printables.com/" target="_blank" rel="noopener noreferrer"><b>Printables</b><span>Laser cut section with free files</span><small>Licence set per file</small></a>
+      <a class="freesite" href="https://www.instructables.com/" target="_blank" rel="noopener noreferrer"><b>Instructables</b><span>Laser projects with steps and files</span><small>Files attached by each author</small></a>
+      <a class="freesite" href="https://www.dxf4free.com/" target="_blank" rel="noopener noreferrer"><b>dxf4free</b><span>Free DXF files</span><small>Site says CC0 or public domain; check each file</small></a>
+      <a class="freesite" href="https://www.craftsmanspace.com/" target="_blank" rel="noopener noreferrer"><b>Craftsman Space</b><span>Patterns and DXF for wood</span><small>Check each file</small></a>
+      <a class="freesite" href="https://www.freepatternsarea.com/" target="_blank" rel="noopener noreferrer"><b>Free Patterns Area</b><span>Scroll saw and laser patterns</span><small>Free for non-commercial use</small></a>
+      <a class="freesite" href="https://www.dxfdownloads.com/" target="_blank" rel="noopener noreferrer"><b>DXF Downloads</b><span>Free DXF and SVG for laser and CNC</span><small>Check each file before selling</small></a>
+      <a class="freesite" href="https://www.ameede.com/" target="_blank" rel="noopener noreferrer"><b>Ameede</b><span>Laser cut patterns and vectors</span><small>Check each file</small></a>
+      <a class="freesite" href="https://designbundles.net/free-design-resources/free-laser-cutting-files" target="_blank" rel="noopener noreferrer"><b>Design Bundles</b><span>Free laser files: door signs, trays, earrings, gift card holders</span><small>Free sign-in to download; their licence bars sharing the files</small></a>
+      <a class="freesite" href="https://masterbundles.com/" target="_blank" rel="noopener noreferrer"><b>Master Bundles</b><span>Free and paid laser files</span><small>Licence set per file</small></a>
+      <a class="freesite" href="https://vectorsfile.com/" target="_blank" rel="noopener noreferrer"><b>Vectorsfile</b><span>Laser cut boxes, lamps and toys</span><small>Check each file</small></a>
+      <a class="freesite" href="https://www.freevector.com/" target="_blank" rel="noopener noreferrer"><b>FreeVector</b><span>Vectors for engraving</span><small>Licence set per file</small></a>
+      <a class="freesite" href="https://www.dxfforcnc.com/" target="_blank" rel="noopener noreferrer"><b>DXF for CNC</b><span>DXF files for laser and plasma</span><small>Check each file</small></a>
+      <a class="freesite" href="https://free-dxf.com/" target="_blank" rel="noopener noreferrer"><b>Free DXF</b><span>Free DXF drawings</span><small>Check each file</small></a>
+    </div>
+    <h3 class="freehead">Free box makers on the web</h3>
+    <div class="freesites">
+      <a class="freesite" href="https://festi.info/boxes.py/" target="_blank" rel="noopener noreferrer"><b>Boxes.py</b><span>Hundreds of box, tray and shelf makers</span></a>
+      <a class="freesite" href="https://en.makercase.com/" target="_blank" rel="noopener noreferrer"><b>MakerCase</b><span>Simple finger-joint box maker</span></a>
+      <a class="freesite" href="https://www.templatemaker.nl/" target="_blank" rel="noopener noreferrer"><b>Templatemaker</b><span>Fold-up paper and card box shapes</span></a>
+    </div>
+    <p class="freelic">Each site opens in a new tab. The files belong to their makers: keep to each file's licence, and ask the maker before you sell copies.</p>
+  </div>
+</dialog>
+
+<dialog id="galDlg" class="shapedlg galdlg" aria-label="Ready designs">
+  <div class="dlghead"><b>Ready designs</b> <span class="muted">Tap one to open it, then change the words, sizes and pictures.</span><button type="button" class="small ghost" id="galClose">Close</button></div>
+  <div class="gtabs" id="galTabs"></div>
+  <div class="dlgbody" id="galBody"></div>
+</dialog>
+
+<dialog id="editDlg" class="shapedlg editdlg" aria-label="Move or remove shapes">
+  <div class="dlghead"><b>Move or remove shapes</b> <span class="muted" id="edFor"></span><button type="button" class="small ghost" id="edCancel">Cancel</button></div>
+  <div class="dlgbody">
+    <p class="hint">Tap a shape to pick it, then drag it. Arrow keys move it a little, Shift with an arrow moves it farther.</p>
+    <div class="edstage" id="edStage" tabindex="0"></div>
+    <div class="lzrow"><button type="button" id="edDel" disabled>Remove shape</button><button type="button" id="edUndo" disabled>Undo</button><span class="muted" id="edInfo"></span><button type="button" class="primary" id="edDone">Use it</button></div>
+  </div>
+</dialog>
+
+<dialog id="fontDlg" class="shapedlg fontdlg" aria-label="Fonts">
+  <div class="dlghead"><b>Fonts</b> <span class="muted" id="fpFor">Press a font to use it</span><button type="button" class="small ghost" id="fpClose">Close</button></div>
+  <div class="dlgbody">
+    <div class="fxbar">
+      <input type="text" id="fpText" dir="auto" maxlength="40" placeholder="Your words, e.g. Alqosh" aria-label="Your words">
+      <select id="fpLang" aria-label="Language"></select>
+      <input type="search" id="fpQ" maxlength="30" placeholder="Find a font" aria-label="Find a font">
+    </div>
+    <p class="muted fxcount" id="fpCount"></p>
+    <div class="fpgrid" id="fpGrid"></div>
+    <p class="freelic">All fonts are free and open (SIL Open Font License or Apache). Fonts marked thin are best for engraving, not cutting out. Each font loads only when you see or pick it.</p>
+  </div>
+</dialog>
+<template id="lineTpl">
+  <div class="line">
+    <input type="text" class="ltext" dir="auto" placeholder="Type a name or words">
+    <select class="lfont"></select>
+    <button type="button" class="icon lfontpick" title="See the fonts" aria-label="See the fonts">Aa</button>
+    <input type="number" class="lsize" min="10" max="300" step="5" value="100" title="Size, % of the first line">
+    <button class="icon ldel" title="Remove line" aria-label="Remove line">×</button>
+  </div>
+</template>
+
+<script type="module" src="app.js"></script>
+<script type="module" src="ui.js"></script>
+<script src="improvements.js" defer></script>
+</body>
+</html>

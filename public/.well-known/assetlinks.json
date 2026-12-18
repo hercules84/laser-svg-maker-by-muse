@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.doctorsaleem.laser",
+    "sha256_cert_fingerprints": ["57:7B:61:41:FE:F7:5D:57:A0:1D:EB:32:F5:CB:32:8D:45:FA:C1:13:32:15:F8:23:92:97:9C:51:4E:3E:6C:51"]
+  }
+}]
