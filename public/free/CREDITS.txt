@@ -1,0 +1,92 @@
+Free files inside Laser SVG Maker
+==================================
+
+The shapes in pack.json come from four open sets. They were picked for laser cutting
+and engraving (closed, filled shapes) and given names in English, Arabic and French.
+The shapes were not changed, only their colour was set to black.
+
+1. Game Icons (game-icons.net), https://game-icons.net/
+   Licence: Creative Commons Attribution 3.0 (CC BY 3.0), https://creativecommons.org/licenses/by/3.0/
+   You may use, change, share and sell things made with them, as long as you give credit:
+   "Icons by Lorc, Delapouite and other artists of game-icons.net, CC BY 3.0".
+   Original licence note from https://github.com/game-icons/icons/blob/master/license.txt :
+
+   Icons provided under the Creative Commons 3.0 BY or CC0 if mentioned below.
+   
+   Each sub-folders in this archive correspond to a different contributor :
+   
+   - Lorc, http://lorcblog.blogspot.com
+   - Delapouite, http://delapouite.com
+   - John Colburn, http://ninmunanmu.com
+   - Felbrigg, http://blackdogofdoom.blogspot.co.uk
+   - John Redman, http://www.uniquedicetowers.com
+   - Carl Olsen, https://twitter.com/unstoppableCarl
+   - Sbed, http://opengameart.org/content/95-game-icons
+   - PriorBlue
+   - Willdabeast, http://wjbstories.blogspot.com
+   - Viscious Speed, http://viscious-speed.deviantart.com - CC0
+   - Lord Berandas, http://berandas.deviantart.com
+   - Irongamer, http://ecesisllc.wix.com/home
+   - HeavenlyDog, http://www.gnomosygoblins.blogspot.com
+   - Lucas
+   - Faithtoken, http://fungustoken.deviantart.com
+   - Skoll
+   - Andy Meneely, http://www.se.rit.edu/~andy/
+   - Cathelineau
+   - Kier Heyl
+   - Aussiesim
+   - Sparker, http://citizenparker.com
+   - Zeromancer - CC0
+   - Rihlsul
+   - Quoting
+   - Guard13007, https://guard13007.com
+   - DarkZaitzev, http://darkzaitzev.deviantart.com
+   - SpencerDub
+   - GeneralAce135
+   - Zajkonur
+   - Catsu
+   - Starseeker
+   - Pepijn Poolman
+   - Pierre Leducq
+   - Caro Asercion
+   - SeregaCthtuf
+   
+   Please, include a mention "Icons made by {author}" in your derivative work.
+   
+   If you use them in one of your project, don't hesitate to drop a message to delapouite@gmail.com or ping @GameIcons on twitter.
+   
+   More info and icons available at https://game-icons.net
+
+2. Health Icons by Resolve to Save Lives, https://healthicons.org/
+   Licence: public domain, CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
+   (see https://github.com/resolvetosavelives/healthicons/blob/main/LICENSE)
+
+3. Font Awesome Free 6 (solid icons) by Dave Gandy and Fonticons, Inc., https://fontawesome.com/
+   Licence for the icons: Creative Commons Attribution 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+   (see https://fontawesome.com/license/free). Credit: "Icons by Font Awesome Free (fontawesome.com), CC BY 4.0".
+   Brand logos are not included.
+
+4. Fluent Emoji High Contrast by Microsoft, https://github.com/microsoft/fluentui-emoji
+   Licence: MIT. Notice:
+
+   MIT License
+
+   Copyright (c) Microsoft Corporation.
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
