@@ -1,0 +1,15 @@
+All fonts in this folder are under the SIL Open Font License 1.1 (https://openfontlicense.org).
+The full licence text with each font's copyright line is in licenses/<font>.txt for the fonts added in December 2026.
+
+Earlier fonts:
+Noto Sans Syriac Eastern, Noto Naskh Arabic, Noto Kufi Arabic (Google / Noto project),
+Amiri (Khaled Hosny), Alfa Slab One (JM Solé), Lobster (Pablo Impallari), Pacifico (Vernon Adams),
+Fredoka (Milena Brandão), Cinzel Decorative (Natanael Gama), Berkshire Swash (Astigmatic).
+
+Added December 2026 (downloaded from github.com/google/fonts, ofl folder):
+Sureth: Noto Sans Syriac (Estrangela), Noto Sans Syriac Eastern, Noto Sans Syriac Western (Serto) - The Noto Project Authors.
+Arabic and Kurdish: Vazirmatn, Reem Kufi, Harmattan (SIL), Lateef (SIL), Scheherazade New (SIL), Aref Ruqaa, Mirza, Jomhuria (KB-Studio), Cairo, Lalezar, Rakkas (Zeynep Akay).
+Latin (English, Turkish, French): Poppins, Montserrat, Bebas Neue (Dharma Type), Anton, Archivo Black, Playfair Display,
+Righteous (Astigmatic), Bungee, Amatic SC, Great Vibes, Dancing Script, Sacramento (Astigmatic).
+
+HarfBuzz (vendor/harfbuzz) is under the MIT-style "Old MIT" license, see its LICENSE file.
