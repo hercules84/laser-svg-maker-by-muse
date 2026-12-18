@@ -1,0 +1,27 @@
+# Cache rules for Cloudflare (read when the app is deployed). Packed code files have a fingerprint in their name,
+# so browsers may keep them for a year; fonts and the drawing engine rarely change; ready-design pictures for a day.
+/chunk-*
+  Cache-Control: public, max-age=31536000, immutable
+/pipeline-*
+  Cache-Control: public, max-age=31536000, immutable
+/projects-*
+  Cache-Control: public, max-age=31536000, immutable
+/svgimport-*
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=2592000
+/vendor/*
+  Cache-Control: public, max-age=2592000
+/gallery/*
+  Cache-Control: public, max-age=86400
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: public, max-age=3600
+/.well-known/assetlinks.json
+  Content-Type: application/json
+  Cache-Control: public, max-age=3600
+/LaserSVGMaker.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="LaserSVGMaker.apk"
+  Cache-Control: no-cache

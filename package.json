@@ -1,0 +1,16 @@
+{
+  "name": "laser-svg-maker-by-muse",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Turn a picture, a name or an idea into an SVG ready for laser cutting and engraving.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "serve": "node serve.mjs",
+    "test": "node test/run.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

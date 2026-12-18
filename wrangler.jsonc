@@ -1,0 +1,22 @@
+{
+  // Laser SVG Maker on Cloudflare Workers (free plan is enough).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "laser-svg-maker-by-muse",
+  "account_id": "669c04c975d3e6bf5af1e4cd8ec06fca",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  // Before each deploy the app is packed into ./dist (see build.sh): bundled, minified code in a few files.
+  "build": { "command": "sh build.sh" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  // Workers AI for "Idea (AI)" pictures. Uses the free daily allowance with flux-1-schnell.
+  "ai": { "binding": "AI" },
+  // The app lives at laser.doctorsaleem.com (doctorsaleem.com is already on this Cloudflare account).
+  // No custom domain in this copy: it must not take over laser.doctorsaleem.com. Deploy gives a workers.dev address.
+  "workers_dev": true,
+  "observability": { "enabled": true }
+  // Optional: protect AI pictures with an access code:  npx wrangler secret put APP_KEY
+}
