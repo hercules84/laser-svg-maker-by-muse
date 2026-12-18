@@ -1,0 +1,61 @@
+// The bed tools in the page (jsdom): job time shows, copies grow the preview and the downloads, "Fill the bed"
+// fills it, split makes pieces and a keys sheet, and turning them off gives the first design back exactly.
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readFile } from 'node:fs/promises';
+const { JSDOM } = await import(process.env.JSDOM || 'jsdom');
+const pub = fileURLToPath(new URL('../public/', import.meta.url));
+const html = await readFile(pub + 'index.html', 'utf8');
+const dom = new JSDOM(html.replace(/<script[^>]*app\.js[^>]*><\/script>/, ''), { url: 'http://localhost/', pretendToBeVisual: true });
+const w = dom.window;
+for (const k of ['window', 'document', 'localStorage', 'sessionStorage', 'Node', 'HTMLElement', 'Image', 'Blob', 'URL', 'navigator', 'getComputedStyle', 'DOMParser', 'XMLSerializer', 'File'])
+  try { globalThis[k] = k === 'window' ? w : w[k]; } catch {}
+globalThis.requestAnimationFrame = f => setTimeout(f, 0);
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (u, o) => { const s = String(u);
+  if (s.includes('/api/health')) return new Response('{"ok":true,"ai":false,"google":null}');
+  if (s.startsWith('file:')) return new Response(await readFile(fileURLToPath(s)));
+  return realFetch(u, o); };
+w.fetch = globalThis.fetch;
+const saved = [];
+w.URL.createObjectURL = b => { saved.push(b); return 'blob:x'; }; w.URL.revokeObjectURL = () => {};
+w.HTMLAnchorElement.prototype.click = function () { saved.push(this.download); };
+const errs = []; w.addEventListener('error', e => errs.push(e.message));
+process.on('unhandledRejection', e => errs.push('rej ' + e.stack));
+console.error = (...a) => errs.push(a.map(String).join(' ').slice(0, 300));
+await import(pathToFileURL(pub + 'app.js').href);
+const $ = s => w.document.querySelector(s), $$ = s => [...w.document.querySelectorAll(s)];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+await wait(3000);
+const ok = (c, m) => { if (!c) errs.push('FAIL ' + m); else console.log('ok', m); };
+const setv = (id, v) => { const el = $('#' + id); if (el.type === 'checkbox') el.checked = v; else el.value = v; el.dispatchEvent(new w.Event('change', { bubbles: true })); };
+const settle = async () => { const b = $('#preview').innerHTML; for (let i = 0; i < 150 && $('#preview').innerHTML === b; i++) await wait(100); await wait(500); };
+const vb = () => ($('#preview svg')?.getAttribute('viewBox') || '').split(/\s+/).map(Number);
+$$('[data-src="project"]')[0]?.click();
+setv('project', 'tags'); await settle();
+const base = $('#preview').innerHTML, [, , W1, H1] = vb();
+ok(W1 > 0, `tag made: ${W1} x ${H1}`);
+$('#bedTools').open = true; $('#bedTools').dispatchEvent(new w.Event('toggle'));
+for (let i = 0; i < 50 && !/Job time/.test($('#lzTime').textContent); i++) await wait(100);
+ok(/Job time: .*(min|minute|s)/.test($('#lzTime').textContent), 'job time: ' + $('#lzTime').textContent);
+setv('cpCols', 1); setv('cpRows', 6); await settle();
+const [, , W2, H2] = vb();
+console.log('viewBox before/after', W1, H1, W2, H2);
+ok(/6 copies on the bed/.test($('#warnings').textContent), 'copies note');
+ok(W2 > 0 && W2 <= 400 && H2 <= 400, `3 x 2 copies of a tag fit: ${W2} x ${H2}`);
+saved.length = 0; $('#saveGcode').click(); await wait(800);
+ok(saved.some(x => /\.gcode$/.test(String(x))), 'G-code saved with copies');
+$('#cpFill').click(); await settle();
+ok(+$('#cpCols').value * +$('#cpRows').value > 6, `fill the bed: ${$('#cpCols').value} x ${$('#cpRows').value}`);
+$('#cpOne').click(); await settle();
+ok($('#preview').innerHTML === base, 'one copy gives the first design back exactly');
+// split: a 700 mm sign from the text tab
+$$('[data-src="text"]')[0]?.click(); await settle();
+setv('width', 700); await settle();
+setv('spOn', true); await settle();
+const segs = $$('#sheetSeg button').map(b => b.textContent);
+ok(segs.some(t => /Piece 1/.test(t)) && segs.some(t => /Keys|Plates/.test(t)), 'split pieces: ' + segs.join(', '));
+ok(!/bigger than your/.test($('#warnings').textContent), 'no bed warning after split');
+setv('spOn', false); await settle();
+ok($('#sheetSeg').hidden || !$$('#sheetSeg button').some(b => /Piece/.test(b.textContent)), 'split off');
+console.log(errs.length ? errs.join('\n') : 'toolsapp OK');
+process.exit(errs.length ? 1 : 0);
